@@ -3,16 +3,18 @@ import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
+import TuneIcon from '@mui/icons-material/Tune';
 import {Entity} from '../../types/entity';
 
 type Props = {
   entity: Entity;
   onClick: (entity: Entity) => void;
   onEdit: (entity: Entity) => void;
+  onPatch: (entity: Entity) => void;
   onDelete: (entity: Entity) => void;
 };
 
-const EntityRow = ({entity, onClick, onEdit, onDelete}: Props) => (
+const EntityRow = ({entity, onClick, onEdit, onPatch, onDelete}: Props) => (
   <TableRow key={entity.id} data-testid={`table-row-entity-id-${entity.id}`}>
     <TableCell
       sx={{cursor: 'pointer'}}
@@ -30,6 +32,11 @@ const EntityRow = ({entity, onClick, onEdit, onDelete}: Props) => (
         data-testid={`button-edit-entity-id-${entity.id}`}
         sx={{cursor: 'pointer'}}
         onClick={() => onEdit(entity)}
+      />
+      <TuneIcon
+        data-testid={`button-patch-entity-id-${entity.id}`}
+        sx={{cursor: 'pointer'}}
+        onClick={() => onPatch(entity)}
       />
       <DeleteIcon
         sx={{cursor: 'pointer'}}

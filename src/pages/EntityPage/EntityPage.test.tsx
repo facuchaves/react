@@ -23,6 +23,7 @@ test('renders the entity detail', async () => {
   await waitFor(() => expect(screen.getByText('Detalle')).toBeInTheDocument());
   expect(screen.getByText('#4')).toBeInTheDocument();
   fireEvent.click(screen.getByTestId('open_edit_entity_button_id'));
+  fireEvent.click(screen.getByTestId('open_patch_entity_button_id'));
 });
 
 test('shows an error when the detail cannot be loaded', async () => {

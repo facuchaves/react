@@ -49,6 +49,9 @@ const EntitiesList = () => {
         onEdit={(entity) =>
           setLocation(`${constants.router.entity_prefix}${entity.id}/edit`)
         }
+        onPatch={(entity) =>
+          setLocation(`${constants.router.entity_prefix}${entity.id}/patch`)
+        }
         onDelete={(entity) => {
           setCurrentEntity(entity);
           openDeleteEntityDialog();

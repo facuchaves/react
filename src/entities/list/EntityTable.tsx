@@ -16,6 +16,7 @@ type Props = {
   loading: boolean;
   onRowClick: (entity: Entity) => void;
   onEdit: (entity: Entity) => void;
+  onPatch: (entity: Entity) => void;
   onDelete: (entity: Entity) => void;
 };
 
@@ -42,6 +43,7 @@ const EntitiesTable = ({
   loading,
   onRowClick,
   onEdit,
+  onPatch,
   onDelete,
 }: Props) => (
   <EntitiesListWrapper>
@@ -68,6 +70,7 @@ const EntitiesTable = ({
                 entity={entity}
                 onClick={onRowClick}
                 onEdit={onEdit}
+                onPatch={onPatch}
                 onDelete={onDelete}
               />
             ))}
