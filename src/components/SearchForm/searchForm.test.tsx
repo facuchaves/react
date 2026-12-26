@@ -3,6 +3,10 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import SearchForm from './index';
 import '../../i18n';
 
+const openSelect = (label: string) => {
+  fireEvent.mouseDown(screen.getByLabelText(label));
+};
+
 test('submits search, filters, and sort', () => {
   const onSearch = vi.fn();
   render(
@@ -25,4 +29,49 @@ test('submits search, filters, and sort', () => {
       order: 'ASC',
     }),
   );
+});
+
+test('submits status, active, sort, and order filters', () => {
+  const onSearch = vi.fn();
+  render(
+    <SearchForm
+      query={{page: 2, limit: 10, q: 'prev', status: 'DRAFT', active: true}}
+      onSearch={onSearch}
+    />,
+  );
+
+  openSelect('Status');
+  fireEvent.click(screen.getByRole('option', {name: 'ACTIVE'}));
+  openSelect('Active');
+  fireEvent.click(screen.getByRole('option', {name: 'No'}));
+  openSelect('Sort');
+  fireEvent.click(screen.getByRole('option', {name: 'Score'}));
+  openSelect('Order');
+  fireEvent.click(screen.getByRole('option', {name: 'DESC'}));
+  fireEvent.submit(screen.getByTestId('search_entity_from_test_id'));
+
+  expect(onSearch).toHaveBeenCalledWith({
+    page: 1,
+    q: 'prev',
+    status: 'ACTIVE',
+    active: false,
+    sort: 'score',
+    order: 'DESC',
+  });
+});
+
+test('omits empty search filters', () => {
+  const onSearch = vi.fn();
+  render(<SearchForm query={{page: 1, limit: 10}} onSearch={onSearch} />);
+
+  fireEvent.submit(screen.getByTestId('search_entity_from_test_id'));
+
+  expect(onSearch).toHaveBeenCalledWith({
+    page: 1,
+    q: undefined,
+    status: undefined,
+    active: undefined,
+    sort: 'name',
+    order: 'ASC',
+  });
 });

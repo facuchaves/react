@@ -72,6 +72,26 @@ test('wraps an array list in the paginated contract', async () => {
   });
 });
 
+test('uses a default limit for an empty array list', async () => {
+  mockedClient.get.mockResolvedValue({data: []});
+  await expect(getEntities()).resolves.toEqual({
+    items: [],
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
+});
+
+test('fills missing pagination fields from the API', async () => {
+  mockedClient.get.mockResolvedValue({data: {items: [entity]}});
+  await expect(getEntities()).resolves.toEqual({
+    items: [entity],
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
+});
+
 test('loads one entity by numeric id', async () => {
   mockedClient.get.mockResolvedValue({data: entity});
   await expect(getEntity(2)).resolves.toEqual(entity);

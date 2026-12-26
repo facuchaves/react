@@ -1,4 +1,12 @@
 {
   "baseUrl": "http://localhost:3000/",
-  "includeShadowDom": true
+  "includeShadowDom": true,
+  "defaultCommandTimeout": 10000,
+  "viewportWidth": 1400,
+  "viewportHeight": 900,
+  "video": false,
+  "screenshotOnRunFailure": true,
+  "env": {
+    "apiUrl": "http://localhost:8080"
+  }
 }

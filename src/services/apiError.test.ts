@@ -27,6 +27,19 @@ test('reads a string message from the API', () => {
   expect(getApiErrorMessages(error)).toEqual(['Patch body cannot be empty']);
 });
 
+test('falls back when the API message is empty', () => {
+  const error = new axios.AxiosError('empty');
+  error.response = {
+    data: {message: ''},
+    status: 400,
+    statusText: 'Bad Request',
+    headers: {},
+    config: {} as any,
+  };
+
+  expect(getApiErrorMessages(error)).toEqual(['empty']);
+});
+
 test('falls back to the error message', () => {
   expect(getApiErrorMessages(new Error('network'))).toEqual(['network']);
 });
