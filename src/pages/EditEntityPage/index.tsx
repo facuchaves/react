@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import LinearProgress from '@mui/material/LinearProgress';
 import Box from '@mui/material/Box';
 import ErrorIcon from '@mui/icons-material/Error';
@@ -10,33 +10,23 @@ import {useLocation} from 'wouter';
 import i18n from 'i18next';
 import useEntity from '../../hooks/useEntity';
 import EntityFormFields from '../../entities/form/EntityFormFields';
-import {
-  emptyEntityForm,
-  entityToForm,
-  formToWritePayload,
-} from '../../entities/form/entityForm';
+import {formToWritePayload} from '../../entities/form/entityForm';
+import {useHydratedEntityForm} from '../../entities/form/useHydratedEntityForm';
 import {replaceEntity} from '../../services/entityService';
 import {getApiErrorMessages} from '../../services/apiError';
 import constants from '../../constants/router.constants';
-import {EntityFormValues} from '../../types/entity';
 import AddEntityMethods from '../../entities/add/AddEntityHelper';
 
 const EditEntityPage = ({id}: {id: string}) => {
   const entityId = parseInt(id, 10);
   const {loading, error, entity} = useEntity(entityId);
   const [, setLocation] = useLocation();
-  const [form, setForm] = useState<EntityFormValues>(emptyEntityForm());
+  const [form, setForm] = useHydratedEntityForm(entity);
   const [fieldErrors, setFieldErrors] = useState({} as Record<string, string>);
   const [errorMessages, setErrorMessages] = useState([] as string[]);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (entity) {
-      setForm(entityToForm(entity));
-    }
-  }, [entity]);
-
-  if (loading) {
+  if (loading || (entity && !form)) {
     return (
       <Box sx={{width: '100%'}}>
         <LinearProgress />
@@ -44,7 +34,7 @@ const EditEntityPage = ({id}: {id: string}) => {
     );
   }
 
-  if (error || !entity) return <ErrorIcon />;
+  if (error || !entity || !form) return <ErrorIcon />;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,7 +73,7 @@ const EditEntityPage = ({id}: {id: string}) => {
           <EntityFormFields
             entity={form}
             fieldErrors={fieldErrors}
-            onChange={setForm}
+            onChange={(next) => setForm(next)}
             onNameChange={(name) => setForm({...form, name})}
           />
           {errorMessages.map((errorMessage, index) => (

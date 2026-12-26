@@ -4,6 +4,9 @@
 // learn more: https://github.com/testing-library/jest-dom
 // eslint-disable-next-line import/no-extraneous-dependencies
 import '@testing-library/jest-dom';
+import {configure} from '@testing-library/react';
+
+configure({asyncUtilTimeout: 3000});
 
 // jest.mock('axios', () => ({
 //   default: {

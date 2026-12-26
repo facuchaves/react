@@ -22,23 +22,26 @@ const entity = {
   imageUrl: null,
 };
 
+const nameInput = () =>
+  document.querySelector('[data-testid="name_test_id"] input') as HTMLInputElement;
+
+const emailInput = () =>
+  document.querySelector(
+    '[data-testid="email_test_id"] input',
+  ) as HTMLInputElement;
+
+const waitForHydratedForm = async () => {
+  await waitFor(() => expect(nameInput().value).toBe('Detalle'));
+};
+
 test('loads the entity and replaces it with PUT', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   vi.mocked(replaceEntity).mockResolvedValue({...entity, name: 'Nuevo'});
 
   render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
 
-  await waitFor(() =>
-    expect(
-      (document.querySelector('[data-testid="name_test_id"] input') as HTMLInputElement)
-        .value,
-    ).toBe('Detalle'),
-  );
-
-  fireEvent.change(
-    document.querySelector('[data-testid="name_test_id"] input') as Element,
-    {target: {value: 'Nuevo'}},
-  );
+  fireEvent.change(nameInput(), {target: {value: 'Nuevo'}});
   fireEvent.submit(screen.getByTestId('edit_entity_form_test_id'));
 
   await waitFor(() =>
@@ -53,33 +56,36 @@ test('loads the entity and replaces it with PUT', async () => {
 test('does not submit an invalid edit form', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
 
-  await waitFor(() =>
-    expect(
-      (document.querySelector('[data-testid="name_test_id"] input') as HTMLInputElement)
-        .value,
-    ).toBe('Detalle'),
-  );
-
-  fireEvent.change(
-    document.querySelector('[data-testid="name_test_id"] input') as Element,
-    {target: {value: ''}},
-  );
+  fireEvent.change(nameInput(), {target: {value: ''}});
   fireEvent.submit(screen.getByTestId('edit_entity_form_test_id'));
 
-  expect(
-    await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('There are errors to solve');
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'There are errors to solve',
+  );
+  expect(replaceEntity).not.toHaveBeenCalled();
+});
+
+test('does not submit an edit form without email', async () => {
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.change(emailInput(), {target: {value: ''}});
+  fireEvent.submit(screen.getByTestId('edit_entity_form_test_id'));
+
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'There are errors to solve',
+  );
   expect(replaceEntity).not.toHaveBeenCalled();
 });
 
 test('cancels the edit and returns to the detail', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
 
-  await waitFor(() =>
-    expect(screen.getByTestId('edit_entity_form_test_id')).toBeInTheDocument(),
-  );
   fireEvent.click(screen.getByText('Cancel'));
   expect(replaceEntity).not.toHaveBeenCalled();
 });
@@ -98,13 +104,10 @@ test('shows API errors from PUT', async () => {
   vi.mocked(replaceEntity).mockRejectedValue(new Error('Entity with id 4 not found'));
 
   render(<EditEntityPage id="4" />);
-
-  await waitFor(() =>
-    expect(screen.getByTestId('edit_entity_form_test_id')).toBeInTheDocument(),
-  );
+  await waitForHydratedForm();
   fireEvent.submit(screen.getByTestId('edit_entity_form_test_id'));
 
-  expect(
-    await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('Entity with id 4 not found');
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'Entity with id 4 not found',
+  );
 });

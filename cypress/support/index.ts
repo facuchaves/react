@@ -1,35 +1,59 @@
-// ***********************************************************
-// This example support/index.js is processed and
-// loaded automatically before your test files.
-//
-// This is a great place to put global configuration and
-// behavior that modifies Cypress.
-//
-// You can change the location of this file or turn off
-// automatically serving support files with the
-// 'supportFile' configuration option.
-//
-// You can read more here:
-// https://on.cypress.io/configuration
-// ***********************************************************
-
-// Import commands.js using ES2015 syntax:
 import './commands';
-
-// Alternatively you can use CommonJS syntax:
-// require('./commands')
+import {EntityFormInput, SeedEntityInput} from './commands';
 
 declare global {
   namespace Cypress {
     interface Chainable {
-      /**
-       * Custom command to select DOM element by data-cy attribute.
-       * @example cy.getByTestId('greeting')
-       */
-      getByTestId(value: string): Chainable<Element>;
-      addEntity(): Chainable<Element>;
-      deleteEntityById(entityToDeleteId: number): Chainable<Element>;
-      editEntityById(entityToEditId: number): Chainable<Element>;
+      getByTestId(value: string): Chainable<JQuery<HTMLElement>>;
+      visitEntities(): Chainable<void>;
+      waitForListReady(): Chainable<void>;
+      fillField(testId: string, value: string): Chainable<JQuery<HTMLElement>>;
+      clearField(testId: string): Chainable<JQuery<HTMLElement>>;
+      selectOption(testId: string, option: string): Chainable<void>;
+      selectSearchFilter(label: string, option: string): Chainable<void>;
+      fillEntityForm(values: EntityFormInput): Chainable<void>;
+      openAddModal(): Chainable<void>;
+      closeAddModal(): Chainable<void>;
+      submitAddForm(): Chainable<void>;
+      addEntity(values: EntityFormInput): Chainable<void>;
+      searchByName(name: string): Chainable<void>;
+      searchEntity(name: string): Chainable<void>;
+      applyListFilters(filters: {
+        q?: string;
+        status?: string;
+        active?: string;
+        sort?: string;
+        order?: string;
+      }): Chainable<void>;
+      findEntityIdByName(name: string): Chainable<number>;
+      waitForListedCount(query: string, total: number): Chainable<void>;
+      createEntityApi(values: SeedEntityInput): Chainable<{id: number; name: string}>;
+      createEntityFromUi(values: EntityFormInput): Chainable<number>;
+      openEditFromList(name: string): Chainable<void>;
+      openPatchFromList(name: string): Chainable<void>;
+      saveEditForm(): Chainable<void>;
+      savePatchForm(): Chainable<void>;
+      expectFormError(message: string): Chainable<void>;
+      expectRequiredFields(): Chainable<void>;
+      deleteEntityById(entityToDeleteId: number): Chainable<void>;
+      waitForEntityName(entityId: number, name: string): Chainable<void>;
+      waitForEntityScore(entityId: number, score: number): Chainable<void>;
+      waitForEntityField(
+        entityId: number,
+        field: string,
+        value: string | number | boolean | null,
+      ): Chainable<void>;
+      waitForEntityDeleted(entityId: number, name: string): Chainable<void>;
+      waitUntilDeletedFromList(
+        entityId: number,
+        name: string,
+        attempts?: number,
+      ): Chainable<void>;
+      deleteEntityApi(entityId: number): Chainable<void>;
+      cleanupEntitiesByPrefix(prefix: string): Chainable<void>;
+      uploadEntityImage(fixtureName?: string): Chainable<void>;
     }
   }
 }
+
+export {};

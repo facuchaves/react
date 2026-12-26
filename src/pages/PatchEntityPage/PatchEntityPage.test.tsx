@@ -22,66 +22,72 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+const nameInput = () =>
+  document.querySelector('[data-testid="name_test_id"] input') as HTMLInputElement;
+
+const scoreInput = () =>
+  document.querySelector(
+    '[data-testid="score_test_id"] input',
+  ) as HTMLInputElement;
+
+const waitForHydratedForm = async () => {
+  await waitFor(() => expect(nameInput().value).toBe('Detalle'));
+};
+
 test('patches only the changed score', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   vi.mocked(patchEntity).mockResolvedValue({...entity, score: 20});
 
   render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
 
-  await waitFor(() =>
-    expect(
-      (document.querySelector('[data-testid="score_test_id"] input') as HTMLInputElement)
-        .value,
-    ).toBe('12'),
-  );
-
-  fireEvent.change(
-    document.querySelector('[data-testid="score_test_id"] input') as Element,
-    {target: {value: '20'}},
-  );
+  fireEvent.change(scoreInput(), {target: {value: '20'}});
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
-  await waitFor(() =>
-    expect(patchEntity).toHaveBeenCalledWith(4, {score: 20}),
-  );
+  await waitFor(() => expect(patchEntity).toHaveBeenCalledWith(4, {score: 20}));
   expect(vi.mocked(patchEntity).mock.calls[0][1]).not.toHaveProperty('id');
 });
 
 test('does not send an empty patch', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<PatchEntityPage id="4" />);
-
-  await waitFor(() =>
-    expect(screen.getByTestId('patch_entity_form_test_id')).toBeInTheDocument(),
-  );
+  await waitForHydratedForm();
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
-  expect(
-    await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('No fields changed');
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'No fields changed',
+  );
   expect(patchEntity).not.toHaveBeenCalled();
 });
 
 test('does not submit an invalid patch form', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
 
-  await waitFor(() =>
-    expect(
-      (document.querySelector('[data-testid="name_test_id"] input') as HTMLInputElement)
-        .value,
-    ).toBe('Detalle'),
+  fireEvent.change(nameInput(), {target: {value: ''}});
+  fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
+
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'There are errors to solve',
   );
+  expect(patchEntity).not.toHaveBeenCalled();
+});
+
+test('does not submit a patch form without email', async () => {
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
 
   fireEvent.change(
-    document.querySelector('[data-testid="name_test_id"] input') as Element,
+    document.querySelector('[data-testid="email_test_id"] input') as Element,
     {target: {value: ''}},
   );
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
-  expect(
-    await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('There are errors to solve');
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'There are errors to solve',
+  );
   expect(patchEntity).not.toHaveBeenCalled();
 });
 
@@ -90,22 +96,22 @@ test('shows API errors from PATCH', async () => {
   vi.mocked(patchEntity).mockRejectedValue(new Error('Entity with id 4 not found'));
 
   render(<PatchEntityPage id="4" />);
-
-  await waitFor(() =>
-    expect(
-      (document.querySelector('[data-testid="score_test_id"] input') as HTMLInputElement)
-        .value,
-    ).toBe('12'),
-  );
-  fireEvent.change(
-    document.querySelector('[data-testid="score_test_id"] input') as Element,
-    {target: {value: '21'}},
-  );
+  await waitForHydratedForm();
+  fireEvent.change(scoreInput(), {target: {value: '21'}});
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
-  expect(
-    await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('Entity with id 4 not found');
+  expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
+    'Entity with id 4 not found',
+  );
+});
+
+test('cancels the patch and returns to the detail', async () => {
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.click(screen.getByText('Cancel'));
+  expect(patchEntity).not.toHaveBeenCalled();
 });
 
 test('shows a load error when the entity is missing', async () => {

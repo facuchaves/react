@@ -102,6 +102,47 @@ test('Should show validation errors', async () => {
   expect(
     await screen.findByTestId('error_message_id_0'),
   ).toHaveTextContent('There are errors to solve');
+  expect(screen.getByTestId('name_test_id')).toHaveTextContent(
+    'This field is required',
+  );
+  expect(screen.getByTestId('email_test_id')).toHaveTextContent(
+    'This field is required',
+  );
+});
+
+test('Should show a name error when only email is filled', async () => {
+  render(<AddEntityForm onSuccess={() => {}} onClose={() => {}} />);
+
+  fireEvent.change(
+    document.querySelector('[data-testid="email_test_id"] input') as Element,
+    {target: {value: 'only-email@example.com'}},
+  );
+  fireEvent.submit(screen.getByTestId('add_entity_from_test_id'));
+
+  expect(
+    await screen.findByTestId('error_message_id_0'),
+  ).toHaveTextContent('There are errors to solve');
+  expect(screen.getByTestId('name_test_id')).toHaveTextContent(
+    'This field is required',
+  );
+});
+
+test('Should show a non-array API error', async () => {
+  unwrap.mockRejectedValue(new Error('network down'));
+
+  act(() => {
+    render(<AddEntityForm onSuccess={() => {}} onClose={() => {}} />);
+  });
+
+  await act(async () => {
+    fillRequiredFields();
+    fireEvent.submit(screen.getByTestId('add_entity_from_test_id'));
+    await tick();
+  });
+
+  expect(screen.getByTestId('error_message_id_0').textContent).toBe(
+    'network down',
+  );
 });
 
 test('Should show API error', async () => {

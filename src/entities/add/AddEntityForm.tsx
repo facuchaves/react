@@ -57,8 +57,12 @@ const AddEntityForm = ({onSuccess, onClose}: Props) => {
   };
 
   const validateForm = () => {
-    const isNameValid = validateName(entity.name);
-    const isEmailValid = validateEmail(entity.contact.email);
+    const [isNameValid, nameError] = AddEntityMethods().validateName(entity.name);
+    const isEmailValid = Boolean(entity.contact.email);
+    setFieldErrors({
+      name: isNameValid ? '' : i18n.t(nameError),
+      email: isEmailValid ? '' : i18n.t('entity.form.validations.required'),
+    });
     return isNameValid && isEmailValid;
   };
 
