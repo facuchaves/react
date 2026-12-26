@@ -63,7 +63,7 @@ test('Should call success', async () => {
   expect(handleSuccess).toHaveBeenCalledTimes(1);
 });
 
-test('Should update the full model fields', () => {
+test('Should update the full model fields', async () => {
   render(<AddEntityForm onSuccess={() => {}} onClose={() => {}} />);
 
   fireEvent.change(
@@ -85,6 +85,8 @@ test('Should update the full model fields', () => {
     {target: {value: '123'}},
   );
   fireEvent.click(screen.getByTestId('active_test_id'));
+  fireEvent.mouseDown(screen.getByRole('combobox'));
+  fireEvent.click(await screen.findByRole('option', {name: 'ACTIVE'}));
 
   expect(
     (document.querySelector('[data-testid="score_test_id"] input') as HTMLInputElement)

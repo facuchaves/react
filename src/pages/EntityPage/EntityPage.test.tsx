@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, waitFor} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import EntityPage from './index';
 import {getEntity} from '../../services/entityService';
 
@@ -22,6 +22,7 @@ test('renders the entity detail', async () => {
 
   await waitFor(() => expect(screen.getByText('Detalle')).toBeInTheDocument());
   expect(screen.getByText('#4')).toBeInTheDocument();
+  fireEvent.click(screen.getByTestId('open_edit_entity_button_id'));
 });
 
 test('shows an error when the detail cannot be loaded', async () => {

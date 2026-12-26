@@ -5,7 +5,11 @@ import ErrorIcon from '@mui/icons-material/Error';
 import styled from 'styled-components';
 import PropTypes from 'prop-types';
 import useEntity from '../../hooks/useEntity';
+import Button from '@mui/material/Button';
+import {useLocation} from 'wouter';
+import i18n from 'i18next';
 import Entity from '../../entities/view';
+import constants from '../../constants/router.constants';
 
 const EntityDiv = styled.div`
   width: '80%';
@@ -16,6 +20,7 @@ const EntityDiv = styled.div`
 
 const EntityPage = ({id}: {id: string}) => {
   const {loading, error, entity} = useEntity(parseInt(id, 10));
+  const [, setLocation] = useLocation();
 
   if (loading)
     return (
@@ -29,6 +34,15 @@ const EntityPage = ({id}: {id: string}) => {
   return (
     <EntityDiv>
       <Entity entity={entity} />
+      <Button
+        sx={{mt: 2}}
+        variant="contained"
+        data-testid="open_edit_entity_button_id"
+        onClick={() =>
+          setLocation(`${constants.router.entity_prefix}${entity.id}/edit`)
+        }>
+        {i18n.t<string>('entity.edit.action')}
+      </Button>
     </EntityDiv>
   );
 };

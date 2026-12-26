@@ -21,6 +21,10 @@ const entitiyResource = {
           close: 'Close',
           agree: 'Yes',
         },
+        edit: {
+          title: 'Edit entity',
+          action: 'Edit',
+        },
         add: {
           save: 'Save',
           cancel: 'Cancel',
