@@ -1,4 +1,8 @@
-import {Entity, EntityFormValues} from '../../types/entity';
+import {
+  CreateEntityRequest,
+  Entity,
+  EntityFormValues,
+} from '../../types/entity';
 
 export const emptyEntityForm = (): EntityFormValues => ({
   name: '',
@@ -26,7 +30,9 @@ export const entityToForm = (entity: Entity): EntityFormValues => ({
   },
 });
 
-export const formToWritePayload = (form: EntityFormValues) => ({
+export const formToWritePayload = (
+  form: EntityFormValues,
+): CreateEntityRequest => ({
   name: form.name,
   score: Number(form.score),
   description: form.description || null,
