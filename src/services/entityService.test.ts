@@ -34,22 +34,42 @@ const entity = {
   imageUrl: null,
 };
 
-test('unwraps a paginated list', async () => {
-  mockedClient.get.mockResolvedValue({
-    data: {items: [entity], total: 1, page: 1, limit: 10},
-  });
+const listResponse = {
+  items: [entity],
+  total: 1,
+  page: 1,
+  limit: 10,
+};
 
-  await expect(getEntities()).resolves.toEqual([entity]);
+test('returns a paginated list and sends query params', async () => {
+  mockedClient.get.mockResolvedValue({data: listResponse});
+
+  await expect(
+    getEntities({page: 2, limit: 5, q: 'B', status: 'DRAFT', sort: 'score'}),
+  ).resolves.toEqual(listResponse);
+  expect(mockedClient.get).toHaveBeenCalledWith('/api/resource', {
+    params: {page: 2, limit: 5, q: 'B', status: 'DRAFT', sort: 'score'},
+  });
 });
 
 test('returns an empty list when items are missing', async () => {
   mockedClient.get.mockResolvedValue({data: {total: 0, page: 1, limit: 10}});
-  await expect(getEntities()).resolves.toEqual([]);
+  await expect(getEntities()).resolves.toEqual({
+    items: [],
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
 });
 
-test('returns an array list as-is', async () => {
+test('wraps an array list in the paginated contract', async () => {
   mockedClient.get.mockResolvedValue({data: [entity]});
-  await expect(getEntities()).resolves.toEqual([entity]);
+  await expect(getEntities()).resolves.toEqual({
+    items: [entity],
+    total: 1,
+    page: 1,
+    limit: 1,
+  });
 });
 
 test('loads one entity by numeric id', async () => {

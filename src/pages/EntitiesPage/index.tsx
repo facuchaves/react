@@ -1,12 +1,6 @@
 import React from 'react';
-import SearchForm from '../../components/SearchForm';
 import EntitiesList from '../../entities/list';
 
-const EntitiesPage = () => (
-  <>
-    <SearchForm />
-    <EntitiesList />
-  </>
-);
+const EntitiesPage = () => <EntitiesList />;
 
 export default EntitiesPage;

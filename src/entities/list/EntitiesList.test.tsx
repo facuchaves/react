@@ -4,10 +4,7 @@ import {configureStore} from '@reduxjs/toolkit';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import EntitiesList from './index';
 import reducer from '../../features/entity/entitySlice';
-import {
-  deleteEntity,
-  getEntities,
-} from '../../services/entityService';
+import {deleteEntity, getEntities} from '../../services/entityService';
 import '../../i18n';
 
 vi.mock('../../services/entityService');
@@ -24,6 +21,13 @@ const entity = {
   imageUrl: 'http://localhost:8080/uploads/entities/2/a.png',
 };
 
+const listResponse = {
+  items: [entity],
+  total: 1,
+  page: 1,
+  limit: 10,
+};
+
 const renderList = () => {
   const store = configureStore({reducer: {entity: reducer}});
   return render(
@@ -34,7 +38,7 @@ const renderList = () => {
 };
 
 test('renders entities from the API', async () => {
-  vi.mocked(getEntities).mockResolvedValue([entity]);
+  vi.mocked(getEntities).mockResolvedValue(listResponse);
   renderList();
 
   await waitFor(() =>
@@ -50,8 +54,52 @@ test('shows an error when the list cannot be loaded', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
 });
 
+test('shows an empty state', async () => {
+  vi.mocked(getEntities).mockResolvedValue({
+    items: [],
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
+  renderList();
+
+  expect(await screen.findByTestId('entities_empty_id')).toHaveTextContent(
+    'No entities found',
+  );
+});
+
+test('searches and paginates against the API', async () => {
+  vi.mocked(getEntities).mockResolvedValue({
+    items: [entity],
+    total: 25,
+    page: 1,
+    limit: 10,
+  });
+  renderList();
+
+  await waitFor(() =>
+    expect(screen.getByText('Desde API')).toBeInTheDocument(),
+  );
+
+  fireEvent.change(screen.getByTestId('search_entity_name_id'), {
+    target: {value: 'Desde'},
+  });
+  fireEvent.submit(screen.getByTestId('search_entity_from_test_id'));
+
+  await waitFor(() =>
+    expect(getEntities).toHaveBeenCalledWith(
+      expect.objectContaining({q: 'Desde', page: 1}),
+    ),
+  );
+
+  fireEvent.click(screen.getByTestId('entities_next_page_id'));
+  await waitFor(() =>
+    expect(getEntities).toHaveBeenCalledWith(expect.objectContaining({page: 2})),
+  );
+});
+
 test('opens the add modal and deletes an entity', async () => {
-  vi.mocked(getEntities).mockResolvedValue([entity]);
+  vi.mocked(getEntities).mockResolvedValue(listResponse);
   vi.mocked(deleteEntity).mockResolvedValue();
   renderList();
 

@@ -30,6 +30,18 @@ const entitiyResource = {
           action: 'Patch',
           empty: 'No fields changed',
         },
+        list: {
+          search: 'Search',
+          any: 'Any',
+          yes: 'Yes',
+          no: 'No',
+          sort: 'Sort',
+          order: 'Order',
+          empty: 'No entities found',
+          prev: 'Previous',
+          next: 'Next',
+          page: 'Page {{page}} of {{lastPage}} ({{total}})',
+        },
         image: {
           title: 'Image',
           empty: 'No image',

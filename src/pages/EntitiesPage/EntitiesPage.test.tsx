@@ -10,7 +10,12 @@ import '../../i18n';
 vi.mock('../../services/entityService');
 
 test('renders search and list', async () => {
-  vi.mocked(getEntities).mockResolvedValue([]);
+  vi.mocked(getEntities).mockResolvedValue({
+    items: [],
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
   const store = configureStore({reducer: {entity: reducer}});
 
   render(

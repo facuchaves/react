@@ -4,6 +4,7 @@ import reducer, {
   deleteEntity,
   EntityStatus,
   getAll,
+  setListQuery,
 } from './entitySlice';
 import * as entityService from '../../services/entityService';
 
@@ -21,19 +22,27 @@ const entity = {
   imageUrl: null,
 };
 
+const listResponse = {
+  items: [entity],
+  total: 1,
+  page: 1,
+  limit: 10,
+};
+
 const makeStore = () =>
   configureStore({
     reducer: {entity: reducer},
   });
 
 test('loads entities from the API', async () => {
-  vi.mocked(entityService.getEntities).mockResolvedValue([entity]);
+  vi.mocked(entityService.getEntities).mockResolvedValue(listResponse);
   const store = makeStore();
 
   await store.dispatch(getAll());
 
   expect(store.getState().entity.status).toBe(EntityStatus.SUCCESS);
   expect(store.getState().entity.entities).toEqual([entity]);
+  expect(store.getState().entity.total).toBe(1);
 });
 
 test('marks the list as error when the API fails', async () => {
@@ -45,9 +54,19 @@ test('marks the list as error when the API fails', async () => {
   expect(store.getState().entity.status).toBe(EntityStatus.ERROR);
 });
 
+test('stores a new list query', () => {
+  const store = makeStore();
+  store.dispatch(setListQuery({q: 'B', page: 2}));
+
+  expect(store.getState().entity.query).toEqual(
+    expect.objectContaining({q: 'B', page: 2}),
+  );
+  expect(store.getState().entity.status).toBe(EntityStatus.IDLE);
+});
+
 test('creates an entity and reloads the list', async () => {
   vi.mocked(entityService.createEntity).mockResolvedValue(entity);
-  vi.mocked(entityService.getEntities).mockResolvedValue([entity]);
+  vi.mocked(entityService.getEntities).mockResolvedValue(listResponse);
   const store = makeStore();
 
   await store.dispatch(
@@ -95,7 +114,12 @@ test('returns API messages when delete fails', async () => {
 
 test('deletes an entity and reloads the list', async () => {
   vi.mocked(entityService.deleteEntity).mockResolvedValue();
-  vi.mocked(entityService.getEntities).mockResolvedValue([]);
+  vi.mocked(entityService.getEntities).mockResolvedValue({
+    items: [],
+    total: 0,
+    page: 1,
+    limit: 10,
+  });
   const store = makeStore();
 
   await store.dispatch(deleteEntity(2));
