@@ -23,6 +23,14 @@ const Entity = ({entity}: {entity: EntityModel}) => (
       <PosTypography variant="h5" component="h2">
         {entity.name}
       </PosTypography>
+      {entity.imageUrl ? (
+        <img
+          src={entity.imageUrl}
+          alt={entity.name}
+          data-testid="entity_detail_image_id"
+          style={{maxWidth: 240, display: 'block', marginBottom: 12}}
+        />
+      ) : null}
       <PosTypography>
         {i18n.t<string>('entity.score')}: {entity.score}
       </PosTypography>

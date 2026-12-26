@@ -2,6 +2,7 @@ import React from 'react';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import EntityPage from './index';
 import {getEntity} from '../../services/entityService';
+import '../../i18n';
 
 vi.mock('../../services/entityService');
 
@@ -22,6 +23,7 @@ test('renders the entity detail', async () => {
 
   await waitFor(() => expect(screen.getByText('Detalle')).toBeInTheDocument());
   expect(screen.getByText('#4')).toBeInTheDocument();
+  expect(screen.getByTestId('entity_image_panel_id')).toBeInTheDocument();
   fireEvent.click(screen.getByTestId('open_edit_entity_button_id'));
   fireEvent.click(screen.getByTestId('open_patch_entity_button_id'));
 });

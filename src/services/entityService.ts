@@ -64,3 +64,23 @@ export const patchEntity = async (
 export const deleteEntity = async (entityId: number): Promise<void> => {
   await apiClient.delete(`/api/resource/${entityId}`);
 };
+
+export const uploadEntityImage = async (
+  entityId: number,
+  file: File,
+): Promise<Entity> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await apiClient.post<Entity>(
+    `/api/resource/${entityId}/image`,
+    formData,
+  );
+  return response.data;
+};
+
+export const deleteEntityImage = async (entityId: number): Promise<Entity> => {
+  const response = await apiClient.delete<Entity>(
+    `/api/resource/${entityId}/image`,
+  );
+  return response.data;
+};

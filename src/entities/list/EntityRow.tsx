@@ -20,6 +20,14 @@ const EntityRow = ({entity, onClick, onEdit, onPatch, onDelete}: Props) => (
       sx={{cursor: 'pointer'}}
       data-testid={`row-entity-name-${entity.id}`}
       onClick={() => onClick(entity)}>
+      {entity.imageUrl ? (
+        <img
+          src={entity.imageUrl}
+          alt=""
+          data-testid={`row-entity-image-${entity.id}`}
+          style={{width: 32, height: 32, objectFit: 'cover', marginRight: 8}}
+        />
+      ) : null}
       {entity.name}
     </TableCell>
     <TableCell>{entity.score}</TableCell>

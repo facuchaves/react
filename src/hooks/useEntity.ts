@@ -13,6 +13,10 @@ const useEntity = (entityId: number) => {
     entity: null,
   });
 
+  const setEntity = (entity: Entity) => {
+    setState({loading: false, error: false, entity});
+  };
+
   useEffect(() => {
     getEntity(entityId)
       .then((entityRes) => {
@@ -23,7 +27,7 @@ const useEntity = (entityId: number) => {
       });
   }, [entityId]);
 
-  return state;
+  return {...state, setEntity};
 };
 
 export default useEntity;
