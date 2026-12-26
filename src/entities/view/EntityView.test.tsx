@@ -14,11 +14,12 @@ test('shows the full entity model', () => {
         status: 'ACTIVE',
         dueDate: '2026-12-31',
         contact: {email: 'vista@example.com', phone: '123'},
-        imageUrl: null,
+        imageUrl: 'http://localhost:8080/uploads/entities/7/a.png',
       }}
     />,
   );
 
+  expect(screen.getByTestId('entity_detail_image_id')).toBeInTheDocument();
   expect(screen.getByText('#7')).toBeInTheDocument();
   expect(screen.getByText('Vista')).toBeInTheDocument();
   expect(screen.getByText(/Detalle/)).toBeInTheDocument();

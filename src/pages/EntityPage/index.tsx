@@ -9,6 +9,7 @@ import Button from '@mui/material/Button';
 import {useLocation} from 'wouter';
 import i18n from 'i18next';
 import Entity from '../../entities/view';
+import EntityImagePanel from '../../entities/image/EntityImagePanel';
 import constants from '../../constants/router.constants';
 
 const EntityDiv = styled.div`
@@ -19,7 +20,7 @@ const EntityDiv = styled.div`
 `;
 
 const EntityPage = ({id}: {id: string}) => {
-  const {loading, error, entity} = useEntity(parseInt(id, 10));
+  const {loading, error, entity, setEntity} = useEntity(parseInt(id, 10));
   const [, setLocation] = useLocation();
 
   if (loading)
@@ -34,6 +35,7 @@ const EntityPage = ({id}: {id: string}) => {
   return (
     <EntityDiv>
       <Entity entity={entity} />
+      <EntityImagePanel entity={entity} onChange={setEntity} />
       <Button
         sx={{mt: 2}}
         variant="contained"

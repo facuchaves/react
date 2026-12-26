@@ -30,6 +30,12 @@ const entitiyResource = {
           action: 'Patch',
           empty: 'No fields changed',
         },
+        image: {
+          title: 'Image',
+          empty: 'No image',
+          upload: 'Upload image',
+          delete: 'Delete image',
+        },
         add: {
           save: 'Save',
           cancel: 'Cancel',

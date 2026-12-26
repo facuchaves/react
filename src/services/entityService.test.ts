@@ -4,8 +4,10 @@ import {
   deleteEntity,
   getEntities,
   getEntity,
+  deleteEntityImage,
   patchEntity,
   replaceEntity,
+  uploadEntityImage,
 } from './entityService';
 
 vi.mock('./apiClient', () => ({
@@ -100,4 +102,28 @@ test('deletes by id', async () => {
   mockedClient.delete.mockResolvedValue({});
   await deleteEntity(2);
   expect(mockedClient.delete).toHaveBeenCalledWith('/api/resource/2');
+});
+
+test('uploads an image as multipart file', async () => {
+  mockedClient.post.mockClear();
+  mockedClient.post.mockResolvedValue({
+    data: {...entity, imageUrl: 'http://localhost:8080/uploads/entities/2/a.png'},
+  });
+  const file = new File(['img'], 'a.png', {type: 'image/png'});
+
+  await expect(uploadEntityImage(2, file)).resolves.toEqual({
+    ...entity,
+    imageUrl: 'http://localhost:8080/uploads/entities/2/a.png',
+  });
+
+  const [, body] = mockedClient.post.mock.calls[0];
+  expect(mockedClient.post.mock.calls[0][0]).toBe('/api/resource/2/image');
+  expect(body).toBeInstanceOf(FormData);
+  expect((body as FormData).get('file')).toBe(file);
+});
+
+test('deletes the entity image', async () => {
+  mockedClient.delete.mockResolvedValue({data: entity});
+  await expect(deleteEntityImage(2)).resolves.toEqual(entity);
+  expect(mockedClient.delete).toHaveBeenCalledWith('/api/resource/2/image');
 });

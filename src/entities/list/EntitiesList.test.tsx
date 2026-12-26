@@ -21,7 +21,7 @@ const entity = {
   status: 'DRAFT' as const,
   dueDate: null,
   contact: {email: 'b@example.com', phone: null},
-  imageUrl: null,
+  imageUrl: 'http://localhost:8080/uploads/entities/2/a.png',
 };
 
 const renderList = () => {
@@ -40,6 +40,7 @@ test('renders entities from the API', async () => {
   await waitFor(() =>
     expect(screen.getByText('Desde API')).toBeInTheDocument(),
   );
+  expect(screen.getByTestId('row-entity-image-2')).toBeInTheDocument();
 });
 
 test('shows an error when the list cannot be loaded', async () => {
