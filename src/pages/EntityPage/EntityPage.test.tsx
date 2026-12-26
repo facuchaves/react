@@ -1,0 +1,34 @@
+import React from 'react';
+import {render, screen, waitFor} from '@testing-library/react';
+import EntityPage from './index';
+import {getEntity} from '../../services/entityService';
+
+vi.mock('../../services/entityService');
+
+test('renders the entity detail', async () => {
+  vi.mocked(getEntity).mockResolvedValue({
+    id: 4,
+    name: 'Detalle',
+    score: 12,
+    description: 'Texto',
+    active: true,
+    status: 'ACTIVE',
+    dueDate: '2026-12-31',
+    contact: {email: 'detalle@example.com', phone: null},
+    imageUrl: null,
+  });
+
+  render(<EntityPage id="4" />);
+
+  await waitFor(() => expect(screen.getByText('Detalle')).toBeInTheDocument());
+  expect(screen.getByText('#4')).toBeInTheDocument();
+});
+
+test('shows an error when the detail cannot be loaded', async () => {
+  vi.mocked(getEntity).mockRejectedValue(new Error('missing'));
+  render(<EntityPage id="99" />);
+
+  await waitFor(() =>
+    expect(screen.getByTestId('ErrorIcon')).toBeInTheDocument(),
+  );
+});

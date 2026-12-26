@@ -14,10 +14,10 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import SaveIcon from '@mui/icons-material/Save';
 import {useEntityDispatch} from '../../hooks/reactReduxHooks';
 import {createEntity} from '../../features/entity/entitySlice';
-import {createEntity as createEntityRequest} from '../../services/entityService';
+import {getApiErrorMessages} from '../../services/apiError';
 import AddEntityMethods from './AddEntityHelper';
 import {emptyEntityForm, formToWritePayload} from '../form/entityForm';
-import {ENTITY_STATUSES, Entity, EntityFormValues} from '../../types/entity';
+import {ENTITY_STATUSES, EntityFormValues} from '../../types/entity';
 
 type Props = {
   onSuccess: () => void;
@@ -79,12 +79,15 @@ const AddEntityForm = ({onSuccess, onClose}: Props) => {
       return;
     }
 
-    const created = (await createEntityRequest(
-      formToWritePayload(entity),
-    )) as Entity;
-    dispatch(createEntity(created));
-    onSuccess();
-    onClose();
+    try {
+      await dispatch(createEntity(formToWritePayload(entity))).unwrap();
+      onSuccess();
+      onClose();
+    } catch (error) {
+      setErrorMessages(
+        Array.isArray(error) ? error.map(String) : getApiErrorMessages(error),
+      );
+    }
     setLoading(false);
   };
 

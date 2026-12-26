@@ -1,24 +1,29 @@
 import {useEffect, useState} from 'react';
 import {getEntity} from '../services/entityService';
+import {Entity} from '../types/entity';
 
 const useEntity = (entityId: number) => {
-  const [entity, setEntity] = useState({
+  const [state, setState] = useState<{
+    loading: boolean;
+    error: boolean;
+    entity: Entity | null;
+  }>({
     loading: true,
     error: false,
-    entity: {},
-  } as any);
+    entity: null,
+  });
 
   useEffect(() => {
     getEntity(entityId)
       .then((entityRes) => {
-        setEntity({loading: false, error: false, entity: entityRes});
+        setState({loading: false, error: false, entity: entityRes});
       })
       .catch(() => {
-        setEntity({loading: false, error: true, entity: {}});
+        setState({loading: false, error: true, entity: null});
       });
-  }, []);
+  }, [entityId]);
 
-  return entity;
+  return state;
 };
 
 export default useEntity;
