@@ -47,7 +47,7 @@ const EntitiesList = () => {
           setLocation(`${constants.router.entity_prefix}${entity.id}`)
         }
         onEdit={(entity) =>
-          setLocation(`${constants.router.entity_prefix}${entity.id}`)
+          setLocation(`${constants.router.entity_prefix}${entity.id}/edit`)
         }
         onDelete={(entity) => {
           setCurrentEntity(entity);

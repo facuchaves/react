@@ -25,3 +25,24 @@ test('shows the full entity model', () => {
   expect(screen.getByText(/ACTIVE/)).toBeInTheDocument();
   expect(screen.getByText(/vista@example.com/)).toBeInTheDocument();
 });
+
+test('shows dashes when optional fields are empty', () => {
+  render(
+    <EntityView
+      entity={{
+        id: 8,
+        name: 'Vacia',
+        score: 0,
+        description: null,
+        active: false,
+        status: 'DRAFT',
+        dueDate: null,
+        contact: {email: 'vacia@example.com', phone: null},
+        imageUrl: null,
+      }}
+    />,
+  );
+
+  expect(screen.getAllByText(/-/).length).toBeGreaterThan(0);
+  expect(screen.getByText(/no/)).toBeInTheDocument();
+});
