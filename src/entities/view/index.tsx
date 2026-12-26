@@ -2,44 +2,50 @@ import React from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography, {TypographyProps} from '@mui/material/Typography';
-import PropTypes from 'prop-types';
-// import useStyles from './styles';
 import {styled} from '@mui/material/styles';
+import i18n from 'i18next';
+import {Entity as EntityModel} from '../../types/entity';
 
-// Reemplaza useStyles con styled
-const StyledCard = styled(Card)(({theme}) => ({
+const StyledCard = styled(Card)(() => ({
   minWidth: 275,
 }));
 
-const PosTypography = styled(Typography)<TypographyProps>(({theme}) => ({
+const PosTypography = styled(Typography)<TypographyProps>(() => ({
   marginBottom: 12,
 }));
 
-const Entity = ({entity}: {entity: any}) => {
-  // const classes = useStyles();
-  return (
-    <StyledCard>
-      <CardContent>
-        <PosTypography variant="h5" component="h2">
-          #{entity?.entity_id}
-        </PosTypography>
-        <PosTypography variant="h5" component="h2">
-          {entity?.name}
-        </PosTypography>
-        <PosTypography variant="h5" component="h2">
-          {entity?.score}
-        </PosTypography>
-      </CardContent>
-    </StyledCard>
-  );
-};
-
-Entity.propTypes = {
-  entity: PropTypes.shape({
-    entity_id: PropTypes.number.isRequired,
-    name: PropTypes.string.isRequired,
-    score: PropTypes.number.isRequired,
-  }).isRequired,
-};
+const Entity = ({entity}: {entity: EntityModel}) => (
+  <StyledCard>
+    <CardContent>
+      <PosTypography variant="h5" component="h2">
+        #{entity.id}
+      </PosTypography>
+      <PosTypography variant="h5" component="h2">
+        {entity.name}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.score')}: {entity.score}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.description')}: {entity.description || '-'}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.status')}: {entity.status}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.active')}: {entity.active ? 'yes' : 'no'}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.dueDate')}: {entity.dueDate || '-'}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.contact.email')}: {entity.contact.email}
+      </PosTypography>
+      <PosTypography>
+        {i18n.t<string>('entity.contact.phone')}: {entity.contact.phone || '-'}
+      </PosTypography>
+    </CardContent>
+  </StyledCard>
+);
 
 export default Entity;

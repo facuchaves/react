@@ -24,7 +24,7 @@ const EntityPage = ({id}: {id: string}) => {
       </Box>
     );
 
-  if (error) return <ErrorIcon />;
+  if (error || !entity) return <ErrorIcon />;
 
   return (
     <EntityDiv>

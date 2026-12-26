@@ -2,20 +2,14 @@ import React from 'react';
 import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import DeleteIcon from '@mui/icons-material/Delete';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import EditIcon from '@mui/icons-material/Edit';
-
-type Entity = {
-  id: number;
-  name: string;
-  score: number;
-};
+import {Entity} from '../../types/entity';
 
 type Props = {
   entity: Entity;
-  onClick: (entity: Entity) => any;
-  onEdit: (entity: Entity) => any;
-  onDelete: (entity: Entity) => any;
+  onClick: (entity: Entity) => void;
+  onEdit: (entity: Entity) => void;
+  onDelete: (entity: Entity) => void;
 };
 
 const EntityRow = ({entity, onClick, onEdit, onDelete}: Props) => (
@@ -27,8 +21,11 @@ const EntityRow = ({entity, onClick, onEdit, onDelete}: Props) => (
       {entity.name}
     </TableCell>
     <TableCell>{entity.score}</TableCell>
+    <TableCell>{entity.status}</TableCell>
+    <TableCell>{entity.active ? 'yes' : 'no'}</TableCell>
+    <TableCell>{entity.dueDate || '-'}</TableCell>
+    <TableCell>{entity.contact.email}</TableCell>
     <TableCell>
-      <ArrowUpwardIcon sx={{cursor: 'pointer'}} />
       <EditIcon
         data-testid={`button-edit-entity-id-${entity.id}`}
         sx={{cursor: 'pointer'}}

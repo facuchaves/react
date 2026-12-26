@@ -1,43 +1,23 @@
 import React, {useState} from 'react';
-// import {makeStyles} from '@material-ui/core/styles';
 import Typography from '@mui/material/Typography';
 import i18n from 'i18next';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
-// import styled from 'styled-components';
-// import SearchIcon from '@mui/icons-material/Search';
-// import Switch from '@mui/material/Switch';
 import Stack from '@mui/material/Stack';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
-import FormGroup from '@mui/material/FormGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import FormLabel from '@mui/material/FormLabel';
+import Switch from '@mui/material/Switch';
 import LoadingButton from '@mui/lab/LoadingButton';
 import SaveIcon from '@mui/icons-material/Save';
 import {useEntityDispatch} from '../../hooks/reactReduxHooks';
 import {createEntity} from '../../features/entity/entitySlice';
+import {createEntity as createEntityRequest} from '../../services/entityService';
 import AddEntityMethods from './AddEntityHelper';
-import {genderOptions, skillsOptions, statusOptions} from './staticData';
-// import Alert from '@mui/material/Alert';
-// import {useForm} from '../form/useForm';
-// import {searchEntities} from '../../redux/actions';
-
-// const useStyles = makeStyles({
-//   root: {
-//     minWidth: 275,
-//   },
-//   pos: {
-//     marginBottom: 12,
-//   },
-// });
-
-// const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import {emptyEntityForm, formToWritePayload} from '../form/entityForm';
+import {ENTITY_STATUSES, Entity, EntityFormValues} from '../../types/entity';
 
 type Props = {
   onSuccess: () => void;
@@ -45,164 +25,209 @@ type Props = {
 };
 
 const AddEntityForm = ({onSuccess, onClose}: Props) => {
-  // const classes = useStyles();
-  const [fieldErrors, setFieldErrors] = useState({} as any);
+  const [fieldErrors, setFieldErrors] = useState({} as Record<string, string>);
   const [errorMessages, setErrorMessages] = useState([] as string[]);
   const [loading, setLoading] = useState(false);
-  const [entity, setEntity] = useState({
-    name: '',
-    state: 'pending',
-    gender: '',
-  } as any);
-
+  const [entity, setEntity] = useState<EntityFormValues>(emptyEntityForm());
   const dispatch = useEntityDispatch();
 
   const validateName = (name: string) => {
     const [isValid, errorMessageKeys] = AddEntityMethods().validateName(name);
     if (isValid) {
-      delete fieldErrors.name;
-      setFieldErrors({...fieldErrors});
+      const nextErrors = {...fieldErrors};
+      delete nextErrors.name;
+      setFieldErrors(nextErrors);
     } else {
       setFieldErrors({...fieldErrors, name: i18n.t(errorMessageKeys)});
     }
     return isValid;
   };
 
-  const setEntityProp = (e: any, checked?: boolean) => {
-    entity[e.target.name] = e.target.value;
-    setEntity({...entity});
+  const validateEmail = (email: string) => {
+    if (email) {
+      const nextErrors = {...fieldErrors};
+      delete nextErrors.email;
+      setFieldErrors(nextErrors);
+      return true;
+    }
+    setFieldErrors({
+      ...fieldErrors,
+      email: i18n.t('entity.form.validations.required'),
+    });
+    return false;
   };
 
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    validateName(e.target.value);
-    setEntityProp(e);
+  const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    validateName(event.target.value);
+    setEntity({...entity, name: event.target.value});
   };
 
   const validateForm = () => {
-    let isValidForm = true;
-    isValidForm = isValidForm && validateName(entity.name);
-    return isValidForm;
+    const isNameValid = validateName(entity.name);
+    const isEmailValid = validateEmail(entity.contact.email);
+    return isNameValid && isEmailValid;
   };
 
-  const close = () => {
-    onClose();
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setLoading(true);
-    const isValidForm = validateForm();
-    if (!isValidForm) {
+    setErrorMessages([]);
+
+    if (!validateForm()) {
       setErrorMessages([i18n.t('entity.form.validations.errors')]);
-    } else {
-      // dispatch( searchEntities(e) )
-      // await sleep(1000)
-      // const res = await createEntity(entity);
-      // if (res.statusCode === 200) {
-      //   handleSuccess();
-      //   close();
-      // } else if (res.statusCode === 400) {
-      //   setErrorMessages(res.message);
-      // } else {
-      //   setErrorMessages([t('entity.form.error.generic')]);
-      // }
-      dispatch(createEntity({id: 100, name: entity.name, score: 99}));
-      onSuccess();
-      close();
+      setLoading(false);
+      return;
     }
+
+    const created = (await createEntityRequest(
+      formToWritePayload(entity),
+    )) as Entity;
+    dispatch(createEntity(created));
+    onSuccess();
+    onClose();
     setLoading(false);
   };
 
   return (
     <form onSubmit={handleSubmit} data-testid="add_entity_from_test_id">
-      <FormControl>
-        <FormGroup>
-          <TextField
-            margin="dense"
-            variant="outlined"
-            name="name"
-            data-testid="name_test_id"
-            value={entity.name}
-            onChange={handleNameChange}
-            error={fieldErrors.name?.length > 0}
-            helperText={fieldErrors.name || ' '}
-          />
-
-          {skillsOptions.map((skillsOption) => (
-            <FormControlLabel
-              key={skillsOption.id}
-              control={<Checkbox />}
-              name="skill"
-              value={skillsOption.value}
-              label={skillsOption.label}
-              onChange={setEntityProp}
+      <Stack spacing={2}>
+        <TextField
+          margin="dense"
+          variant="outlined"
+          name="name"
+          label={i18n.t<string>('entity.name')}
+          data-testid="name_test_id"
+          value={entity.name}
+          onChange={handleNameChange}
+          error={Boolean(fieldErrors.name)}
+          helperText={fieldErrors.name || ' '}
+        />
+        <TextField
+          margin="dense"
+          variant="outlined"
+          name="score"
+          type="number"
+          label={i18n.t<string>('entity.score')}
+          data-testid="score_test_id"
+          value={entity.score}
+          onChange={(event) =>
+            setEntity({...entity, score: Number(event.target.value)})
+          }
+        />
+        <TextField
+          margin="dense"
+          variant="outlined"
+          name="description"
+          label={i18n.t<string>('entity.description')}
+          data-testid="description_test_id"
+          value={entity.description}
+          onChange={(event) =>
+            setEntity({...entity, description: event.target.value})
+          }
+        />
+        <FormControlLabel
+          control={
+            <Switch
+              checked={entity.active}
+              onChange={(event) =>
+                setEntity({...entity, active: event.target.checked})
+              }
+              data-testid="active_test_id"
             />
-          ))}
-
-          <FormControl fullWidth>
-            <InputLabel> {i18n.t<string>('entity.add.state')} </InputLabel>
-            <Select
-              name="state"
-              value={entity.state}
-              label={i18n.t<string>('entity.add.state')}
-              // onChange={setEntityProp}
-            >
-              {statusOptions.map((statusOption) => (
-                <MenuItem key={statusOption.id} value={statusOption.value}>
-                  {statusOption.label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
-          <FormLabel id="demo-radio-buttons-group-label">
-            {i18n.t<string>('entity.add.gender')}
-          </FormLabel>
-          <RadioGroup
-            name="gender"
-            aria-labelledby="demo-radio-buttons-group-label"
-            value={entity.gender}>
-            {genderOptions.map((genderOption) => (
-              <FormControlLabel
-                key={genderOption.id}
-                onChange={setEntityProp}
-                value={genderOption.value}
-                control={<Radio />}
-                label={genderOption.label}
-              />
+          }
+          label={i18n.t<string>('entity.active')}
+        />
+        <FormControl fullWidth>
+          <InputLabel>{i18n.t<string>('entity.status')}</InputLabel>
+          <Select
+            name="status"
+            label={i18n.t<string>('entity.status')}
+            value={entity.status}
+            data-testid="status_test_id"
+            onChange={(event) =>
+              setEntity({
+                ...entity,
+                status: event.target.value as EntityFormValues['status'],
+              })
+            }>
+            {ENTITY_STATUSES.map((status) => (
+              <MenuItem key={status} value={status}>
+                {status}
+              </MenuItem>
             ))}
-          </RadioGroup>
+          </Select>
+        </FormControl>
+        <TextField
+          margin="dense"
+          variant="outlined"
+          name="dueDate"
+          type="date"
+          label={i18n.t<string>('entity.dueDate')}
+          InputLabelProps={{shrink: true}}
+          data-testid="due_date_test_id"
+          value={entity.dueDate}
+          onChange={(event) =>
+            setEntity({...entity, dueDate: event.target.value})
+          }
+        />
+        <TextField
+          margin="dense"
+          variant="outlined"
+          name="email"
+          label={i18n.t<string>('entity.contact.email')}
+          data-testid="email_test_id"
+          value={entity.contact.email}
+          onChange={(event) =>
+            setEntity({
+              ...entity,
+              contact: {...entity.contact, email: event.target.value},
+            })
+          }
+          error={Boolean(fieldErrors.email)}
+          helperText={fieldErrors.email || ' '}
+        />
+        <TextField
+          margin="dense"
+          variant="outlined"
+          name="phone"
+          label={i18n.t<string>('entity.contact.phone')}
+          data-testid="phone_test_id"
+          value={entity.contact.phone}
+          onChange={(event) =>
+            setEntity({
+              ...entity,
+              contact: {...entity.contact, phone: event.target.value},
+            })
+          }
+        />
 
-          {errorMessages.map((errorMessage, index) => (
-            <Typography
-              key={errorMessage}
-              data-testid={`error_message_id_${index}`}>
-              {errorMessage}
-            </Typography>
-          ))}
+        {errorMessages.map((errorMessage, index) => (
+          <Typography
+            key={errorMessage}
+            data-testid={`error_message_id_${index}`}>
+            {errorMessage}
+          </Typography>
+        ))}
 
-          <Stack spacing={2} direction="row">
-            <LoadingButton
-              size="small"
-              loading={loading}
-              loadingPosition="start"
-              startIcon={<SaveIcon />}
-              variant="contained"
-              type="submit"
-              data-testid="save_entity_button_id">
-              {i18n.t<string>('entity.add.save')}
-            </LoadingButton>
-            <Button
-              variant="text"
-              onClick={close}
-              data-testid="close_modal_add_entity_button_id">
-              {' '}
-              {i18n.t<string>('entity.add.cancel')}{' '}
-            </Button>
-          </Stack>
-        </FormGroup>
-      </FormControl>
+        <Stack spacing={2} direction="row">
+          <LoadingButton
+            size="small"
+            loading={loading}
+            loadingPosition="start"
+            startIcon={<SaveIcon />}
+            variant="contained"
+            type="submit"
+            data-testid="save_entity_button_id">
+            {i18n.t<string>('entity.add.save')}
+          </LoadingButton>
+          <Button
+            variant="text"
+            onClick={onClose}
+            data-testid="close_modal_add_entity_button_id">
+            {i18n.t<string>('entity.add.cancel')}
+          </Button>
+        </Stack>
+      </Stack>
     </form>
   );
 };

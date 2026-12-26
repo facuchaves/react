@@ -13,8 +13,9 @@ import EntitiesError from './EntitiesError';
 import {AddEntityModal} from '../add';
 import SuccessAlert from './SuccessAlert';
 import OpenAddEntityModalButton from './OpenAddEntityModalButton';
+import {Entity} from '../../types/entity';
 
-const EntitiesList = ({query}: {query?: any}) => {
+const EntitiesList = () => {
   const [addEntityModalOpened, setAddEntityModalOpened] = React.useState(false);
   const openAddEntityModal = () => setAddEntityModalOpened(true);
   const closeAddEntityModal = () => setAddEntityModalOpened(false);
@@ -29,13 +30,12 @@ const EntitiesList = ({query}: {query?: any}) => {
   const openDeleteEntityDialog = () => setDeleteEntityDialogOpened(true);
   const closeDeleteEntityDialog = () => setDeleteEntityDialogOpened(false);
 
-  // eslint-disable-next-line no-unused-vars
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
 
   const {status, entities, dispatch} = useEntities();
   const loading = [EntityStatus.IDLE, EntityStatus.LOADING].includes(status);
 
-  const [currentEntity, setCurrentEntity] = React.useState({} as any);
+  const [currentEntity, setCurrentEntity] = React.useState<Entity | null>(null);
 
   if (EntityStatus.ERROR === status) return <EntitiesError />;
 
@@ -44,9 +44,11 @@ const EntitiesList = ({query}: {query?: any}) => {
       <EntitiesTable
         entities={entities}
         loading={loading}
-        onRowClick={(id) => setLocation(constants.router.entity_prefix + id)}
+        onRowClick={(entity) =>
+          setLocation(`${constants.router.entity_prefix}${entity.id}`)
+        }
         onEdit={(entity) => dispatch(updateEntity(entity))}
-        onDelete={(entity: any) => {
+        onDelete={(entity) => {
           setCurrentEntity(entity);
           openDeleteEntityDialog();
         }}
