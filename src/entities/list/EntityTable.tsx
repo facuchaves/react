@@ -9,17 +9,12 @@ import TableRow from '@mui/material/TableRow';
 import i18n from 'i18next';
 import SkeletonRow from './SkeletonRow';
 import EntityRow from './EntityRow';
-
-type Entity = {
-  id: number;
-  name: string;
-  score: number;
-};
+import {Entity} from '../../types/entity';
 
 type Props = {
   entities: Entity[];
   loading: boolean;
-  onRowClick: (id: Entity) => void;
+  onRowClick: (entity: Entity) => void;
   onEdit: (entity: Entity) => void;
   onDelete: (entity: Entity) => void;
 };
@@ -31,8 +26,9 @@ const EntitiesListWrapper = ({children}: {children: React.ReactNode}) => (
         p: 2,
         display: 'flex',
         flexDirection: 'column',
-        height: 400,
+        minHeight: 400,
         width: '100%',
+        overflowX: 'auto',
       }}>
       {children}
     </Paper>
@@ -54,6 +50,10 @@ const EntitiesTable = ({
         <TableRow>
           <TableCell>{i18n.t<string>('entity.name')}</TableCell>
           <TableCell>{i18n.t<string>('entity.score')}</TableCell>
+          <TableCell>{i18n.t<string>('entity.status')}</TableCell>
+          <TableCell>{i18n.t<string>('entity.active')}</TableCell>
+          <TableCell>{i18n.t<string>('entity.dueDate')}</TableCell>
+          <TableCell>{i18n.t<string>('entity.contact.email')}</TableCell>
           <TableCell>{i18n.t<string>('entity.actions')}</TableCell>
         </TableRow>
       </TableHead>

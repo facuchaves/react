@@ -2,22 +2,17 @@ const entitiyResource = {
   en: {
     translation: {
       entity: {
-        info: 'Entitiy Info',
-        id: 'Entitiy ID',
-        name: 'Entitiy Name',
-        score: 'Entitiy Score',
-        state: {
-          pending: 'Pending',
-          confirmed: 'Confirmed',
-        },
-        gender: {
-          female: 'Female',
-          male: 'Male',
-          other: 'Other',
-        },
-        skills: {
-          nodejs: 'Node JS',
-          react: 'React',
+        info: 'Entity Info',
+        id: 'Entity ID',
+        name: 'Name',
+        score: 'Score',
+        description: 'Description',
+        active: 'Active',
+        status: 'Status',
+        dueDate: 'Due date',
+        contact: {
+          email: 'Email',
+          phone: 'Phone',
         },
         actions: 'Actions',
         delete: {
@@ -27,8 +22,6 @@ const entitiyResource = {
           agree: 'Yes',
         },
         add: {
-          state: 'State',
-          gender: 'Gender',
           save: 'Save',
           cancel: 'Cancel',
           modal: {
