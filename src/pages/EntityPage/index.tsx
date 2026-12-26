@@ -43,6 +43,15 @@ const EntityPage = ({id}: {id: string}) => {
         }>
         {i18n.t<string>('entity.edit.action')}
       </Button>
+      <Button
+        sx={{mt: 2, ml: 2}}
+        variant="outlined"
+        data-testid="open_patch_entity_button_id"
+        onClick={() =>
+          setLocation(`${constants.router.entity_prefix}${entity.id}/patch`)
+        }>
+        {i18n.t<string>('entity.patch.action')}
+      </Button>
     </EntityDiv>
   );
 };

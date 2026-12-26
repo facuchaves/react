@@ -1,4 +1,10 @@
-import {emptyEntityForm, entityToForm, formToWritePayload} from './entityForm';
+import {
+  emptyEntityForm,
+  entityToForm,
+  formToPatchPayload,
+  formToWritePayload,
+  isEmptyPatch,
+} from './entityForm';
 import {Entity} from '../../types/entity';
 
 const entity: Entity = {
@@ -43,4 +49,51 @@ test('builds a write payload without id', () => {
     contact: {email: 'nueva@example.com', phone: null},
   });
   expect(payload).not.toHaveProperty('id');
+});
+
+test('builds a patch with only changed fields', () => {
+  const patch = formToPatchPayload(entity, {
+    ...entityToForm(entity),
+    score: 11,
+  });
+
+  expect(patch).toEqual({score: 11});
+  expect(patch).not.toHaveProperty('id');
+  expect(isEmptyPatch(patch)).toBe(false);
+});
+
+test('returns an empty patch when nothing changed', () => {
+  expect(isEmptyPatch(formToPatchPayload(entity, entityToForm(entity)))).toBe(
+    true,
+  );
+});
+
+test('patches remaining scalar fields when they change', () => {
+  const patch = formToPatchPayload(entity, {
+    ...entityToForm(entity),
+    name: 'Otro',
+    description: 'nuevo',
+    active: false,
+    status: 'ACTIVE',
+    dueDate: '2026-01-01',
+  });
+
+  expect(patch).toEqual({
+    name: 'Otro',
+    description: 'nuevo',
+    active: false,
+    status: 'ACTIVE',
+    dueDate: '2026-01-01',
+  });
+});
+
+test('patches contact when email or phone changes', () => {
+  const patch = formToPatchPayload(entity, {
+    ...entityToForm(entity),
+    contact: {email: 'nuevo@example.com', phone: '123'},
+  });
+
+  expect(patch).toEqual({
+    contact: {email: 'nuevo@example.com', phone: '123'},
+  });
 });

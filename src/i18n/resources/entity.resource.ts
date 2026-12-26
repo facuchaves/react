@@ -25,6 +25,11 @@ const entitiyResource = {
           title: 'Edit entity',
           action: 'Edit',
         },
+        patch: {
+          title: 'Patch entity',
+          action: 'Patch',
+          empty: 'No fields changed',
+        },
         add: {
           save: 'Save',
           cancel: 'Cancel',

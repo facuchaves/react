@@ -64,6 +64,7 @@ test('opens the add modal and deletes an entity', async () => {
 
   fireEvent.click(screen.getByTestId('row-entity-name-2'));
   fireEvent.click(screen.getByTestId('button-edit-entity-id-2'));
+  fireEvent.click(screen.getByTestId('button-patch-entity-id-2'));
   fireEvent.click(screen.getByTestId('button-delete-entity-id-2'));
   fireEvent.click(screen.getByTestId('agree_delete_entity_dialog_button'));
 
