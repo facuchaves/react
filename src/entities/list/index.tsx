@@ -5,7 +5,6 @@ import {DeleteDialog} from '../delete';
 import {
   deleteEntity,
   EntityStatus,
-  updateEntity,
 } from '../../features/entity/entitySlice';
 import useEntities from '../../hooks/useEntities';
 import EntitiesTable from './EntityTable';
@@ -47,7 +46,9 @@ const EntitiesList = () => {
         onRowClick={(entity) =>
           setLocation(`${constants.router.entity_prefix}${entity.id}`)
         }
-        onEdit={(entity) => dispatch(updateEntity(entity))}
+        onEdit={(entity) =>
+          setLocation(`${constants.router.entity_prefix}${entity.id}`)
+        }
         onDelete={(entity) => {
           setCurrentEntity(entity);
           openDeleteEntityDialog();

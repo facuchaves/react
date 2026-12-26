@@ -49,4 +49,7 @@ Si el gateway está apagado, la UI muestra el error de carga.
 
 ```bash
 yarn test --run
+yarn test:coverage
 ```
+
+El coverage tiene que quedar por encima de 85%.

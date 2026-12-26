@@ -54,6 +54,7 @@
     "@typescript-eslint/eslint-plugin": "5.36.1",
     "@typescript-eslint/parser": "5.29.0",
     "@vitejs/plugin-react": "^5.1.3",
+    "@vitest/coverage-v8": "4.0.18",
     "@vitest/ui": "^4.0.18",
     "cypress": "8.6.0",
     "eslint-config-airbnb": "19.0.4",
@@ -81,6 +82,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "cy:run": "cypress run"
   },

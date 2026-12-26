@@ -24,6 +24,8 @@ describe('SearchForm', () => {
 
     // 3. Simulamos el submit
     // En RTL, disparamos el evento sobre el elemento real
+    fireEvent.change(screen.getByRole('textbox'), {target: {value: 'abc'}});
+    fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.submit(form);
 
     // Si quieres probar que se llamó a una función,

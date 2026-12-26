@@ -1,6 +1,11 @@
 /* eslint-disable no-param-reassign */
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
-import {getEntities} from '../../services/entityService';
+import {getApiErrorMessages} from '../../services/apiError';
+import {
+  createEntity as createEntityRequest,
+  deleteEntity as deleteEntityRequest,
+  getEntities,
+} from '../../services/entityService';
 import {Entity} from '../../types/entity';
 
 export enum EntityStatus {
@@ -22,26 +27,34 @@ const initialState: EntityState = {
 
 export const getAll = createAsyncThunk(`entities/getAll`, getEntities);
 
+export const createEntity = createAsyncThunk(
+  'entities/create',
+  async (payload: Omit<Entity, 'id' | 'imageUrl'>, {rejectWithValue}) => {
+    try {
+      await createEntityRequest(payload);
+      return await getEntities();
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessages(error));
+    }
+  },
+);
+
+export const deleteEntity = createAsyncThunk(
+  'entities/delete',
+  async (entityId: number, {rejectWithValue}) => {
+    try {
+      await deleteEntityRequest(entityId);
+      return await getEntities();
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessages(error));
+    }
+  },
+);
+
 export const entitySlice = createSlice({
   name: 'entity',
   initialState,
-  reducers: {
-    createEntity: (state, {payload}: {payload: Entity}) => {
-      state.entities.push(payload);
-    },
-    updateEntity: (state, {payload}: {payload: Entity}) => {
-      const existingEntity = state.entities.find(
-        (entity) => entity.id === payload.id,
-      );
-      if (existingEntity) {
-        existingEntity.name = `${payload.name} edited`;
-        existingEntity.score = payload.score;
-      }
-    },
-    deleteEntity: (state, {payload}: {payload: number}) => {
-      state.entities = state.entities.filter((entity) => entity.id !== payload);
-    },
-  },
+  reducers: {},
   extraReducers(builder) {
     builder
       .addCase(getAll.pending, (state) => {
@@ -49,14 +62,20 @@ export const entitySlice = createSlice({
       })
       .addCase(getAll.fulfilled, (state, action) => {
         state.status = EntityStatus.SUCCESS;
-        state.entities = action.payload as Entity[];
+        state.entities = action.payload;
       })
       .addCase(getAll.rejected, (state) => {
         state.status = EntityStatus.ERROR;
+      })
+      .addCase(createEntity.fulfilled, (state, action) => {
+        state.status = EntityStatus.SUCCESS;
+        state.entities = action.payload;
+      })
+      .addCase(deleteEntity.fulfilled, (state, action) => {
+        state.status = EntityStatus.SUCCESS;
+        state.entities = action.payload;
       });
   },
 });
-
-export const {createEntity, updateEntity, deleteEntity} = entitySlice.actions;
 
 export default entitySlice.reducer;

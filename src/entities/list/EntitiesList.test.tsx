@@ -1,0 +1,71 @@
+import React from 'react';
+import {Provider} from 'react-redux';
+import {configureStore} from '@reduxjs/toolkit';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import EntitiesList from './index';
+import reducer from '../../features/entity/entitySlice';
+import {
+  deleteEntity,
+  getEntities,
+} from '../../services/entityService';
+import '../../i18n';
+
+vi.mock('../../services/entityService');
+
+const entity = {
+  id: 2,
+  name: 'Desde API',
+  score: 10,
+  description: null,
+  active: true,
+  status: 'DRAFT' as const,
+  dueDate: null,
+  contact: {email: 'b@example.com', phone: null},
+  imageUrl: null,
+};
+
+const renderList = () => {
+  const store = configureStore({reducer: {entity: reducer}});
+  return render(
+    <Provider store={store}>
+      <EntitiesList />
+    </Provider>,
+  );
+};
+
+test('renders entities from the API', async () => {
+  vi.mocked(getEntities).mockResolvedValue([entity]);
+  renderList();
+
+  await waitFor(() =>
+    expect(screen.getByText('Desde API')).toBeInTheDocument(),
+  );
+});
+
+test('shows an error when the list cannot be loaded', async () => {
+  vi.mocked(getEntities).mockRejectedValue(new Error('down'));
+  renderList();
+
+  await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+});
+
+test('opens the add modal and deletes an entity', async () => {
+  vi.mocked(getEntities).mockResolvedValue([entity]);
+  vi.mocked(deleteEntity).mockResolvedValue();
+  renderList();
+
+  await waitFor(() =>
+    expect(screen.getByText('Desde API')).toBeInTheDocument(),
+  );
+
+  fireEvent.click(screen.getByTestId('open_add_entity_modal_button_id'));
+  expect(screen.getByTestId('modal_add_entity_test_id')).toBeInTheDocument();
+  fireEvent.click(screen.getByTestId('close_modal_add_entity_button_id'));
+
+  fireEvent.click(screen.getByTestId('row-entity-name-2'));
+  fireEvent.click(screen.getByTestId('button-edit-entity-id-2'));
+  fireEvent.click(screen.getByTestId('button-delete-entity-id-2'));
+  fireEvent.click(screen.getByTestId('agree_delete_entity_dialog_button'));
+
+  await waitFor(() => expect(deleteEntity).toHaveBeenCalledWith(2));
+});

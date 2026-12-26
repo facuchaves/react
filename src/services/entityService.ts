@@ -1,63 +1,39 @@
-let entities = [
-  {
-    id: 1,
-    name: 'Dave Patrick',
-    score: 10,
-    description: 'Primera entidad',
-    active: true,
-    status: 'ACTIVE' as const,
-    dueDate: '2026-12-31',
-    contact: {email: 'dave@example.com', phone: '11111111'},
-    imageUrl: null,
-  },
-  {
-    id: 2,
-    name: 'Peter Pretrelli',
-    score: 20,
-    description: null,
-    active: false,
-    status: 'DRAFT' as const,
-    dueDate: null,
-    contact: {email: 'peter@example.com', phone: null},
-    imageUrl: null,
-  },
-  {
-    id: 3,
-    name: 'John Week',
-    score: 30,
-    description: 'Tercera entidad',
-    active: true,
-    status: 'ARCHIVED' as const,
-    dueDate: '2026-01-15',
-    contact: {email: 'john@example.com', phone: '22222222'},
-    imageUrl: null,
-  },
-];
+import {apiClient} from './apiClient';
+import {Entity} from '../types/entity';
 
-export const getEntities = async () => entities;
+interface ListEntitiesResponse {
+  items: Entity[];
+  total: number;
+  page: number;
+  limit: number;
+}
 
-export const getEntity = async (entityId: number) =>
-  entities.find((entity) => entity.id === entityId);
-
-export const createEntity = async (entityToCreate: any) => {
-  const created = {
-    id: Date.now(),
-    imageUrl: null,
-    ...entityToCreate,
-  };
-  entities = [...entities, created];
-  return created;
-};
-
-export const updateEntity = async (entityToUpdate: any) => {
-  const {id, name, score} = entityToUpdate;
-  const existingEntity = entities.find((entity) => entity.id === id);
-  if (existingEntity) {
-    existingEntity.name = name;
-    existingEntity.score = score;
+const unwrapList = (data: Entity[] | ListEntitiesResponse): Entity[] => {
+  if (Array.isArray(data)) {
+    return data;
   }
+  return data.items ?? [];
 };
 
-export const deleteEntity = async (entityIdTodelete: number) => {
-  entities = entities.filter((entity) => entity.id !== entityIdTodelete);
+export const getEntities = async (): Promise<Entity[]> => {
+  const response = await apiClient.get<Entity[] | ListEntitiesResponse>(
+    '/api/resource',
+  );
+  return unwrapList(response.data);
+};
+
+export const getEntity = async (entityId: number): Promise<Entity> => {
+  const response = await apiClient.get<Entity>(`/api/resource/${entityId}`);
+  return response.data;
+};
+
+export const createEntity = async (
+  entityToCreate: Omit<Entity, 'id' | 'imageUrl'>,
+): Promise<Entity> => {
+  const response = await apiClient.post<Entity>('/api/resource', entityToCreate);
+  return response.data;
+};
+
+export const deleteEntity = async (entityId: number): Promise<void> => {
+  await apiClient.delete(`/api/resource/${entityId}`);
 };

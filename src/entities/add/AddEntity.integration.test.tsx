@@ -2,15 +2,14 @@ import React from 'react';
 import {render, screen, fireEvent} from '@testing-library/react';
 import {act} from 'react-dom/test-utils';
 import AddEntityForm from './AddEntityForm';
-import {createEntity} from '../../services/entityService';
+import '../../i18n';
 
-vi.mock('../../services/entityService');
+const unwrap = vi.fn();
+const dispatch = vi.fn(() => ({unwrap}));
 
 vi.mock('../../hooks/reactReduxHooks', () => ({
-  useEntityDispatch: () => () => {},
+  useEntityDispatch: () => dispatch,
 }));
-
-const mockedCreateEntity = vi.mocked(createEntity);
 
 const tick = () =>
   new Promise((resolve) => {
@@ -29,6 +28,11 @@ const fillRequiredFields = () => {
   fireEvent.change(emailField, {target: {value: 'some@example.com'}});
 };
 
+beforeEach(() => {
+  unwrap.mockReset();
+  dispatch.mockClear();
+});
+
 test('Should close', () => {
   const handleClose = vi.fn();
 
@@ -36,26 +40,15 @@ test('Should close', () => {
     render(<AddEntityForm onSuccess={() => {}} onClose={handleClose} />);
   });
 
-  const closeButton = screen.getByTestId(
-    'close_modal_add_entity_button_id',
-  ) as Element;
-
   act(() => {
-    fireEvent.click(closeButton);
+    fireEvent.click(screen.getByTestId('close_modal_add_entity_button_id'));
   });
   expect(handleClose).toHaveBeenCalledTimes(1);
 });
 
 test('Should call success', async () => {
   const handleSuccess = vi.fn();
-  mockedCreateEntity.mockResolvedValue({
-    id: 10,
-    name: 'some name',
-    score: 0,
-    active: true,
-    status: 'DRAFT',
-    contact: {email: 'some@example.com', phone: null},
-  } as any);
+  unwrap.mockResolvedValue([]);
 
   act(() => {
     render(<AddEntityForm onSuccess={handleSuccess} onClose={() => {}} />);
@@ -63,17 +56,66 @@ test('Should call success', async () => {
 
   await act(async () => {
     fillRequiredFields();
-    const saveButton = screen.getByTestId('save_entity_button_id') as Element;
-    saveButton.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    fireEvent.submit(screen.getByTestId('add_entity_from_test_id'));
     await tick();
   });
 
   expect(handleSuccess).toHaveBeenCalledTimes(1);
-  expect(mockedCreateEntity).toHaveBeenCalledWith(
-    expect.objectContaining({
-      name: 'some name',
-      contact: expect.objectContaining({email: 'some@example.com'}),
-    }),
+});
+
+test('Should update the full model fields', () => {
+  render(<AddEntityForm onSuccess={() => {}} onClose={() => {}} />);
+
+  fireEvent.change(
+    document.querySelector('[data-testid="score_test_id"] input') as Element,
+    {target: {value: '12'}},
   );
-  expect(mockedCreateEntity.mock.calls[0][0]).not.toHaveProperty('id');
+  fireEvent.change(
+    document.querySelector(
+      '[data-testid="description_test_id"] input',
+    ) as Element,
+    {target: {value: 'texto'}},
+  );
+  fireEvent.change(
+    document.querySelector('[data-testid="due_date_test_id"] input') as Element,
+    {target: {value: '2026-12-31'}},
+  );
+  fireEvent.change(
+    document.querySelector('[data-testid="phone_test_id"] input') as Element,
+    {target: {value: '123'}},
+  );
+  fireEvent.click(screen.getByTestId('active_test_id'));
+
+  expect(
+    (document.querySelector('[data-testid="score_test_id"] input') as HTMLInputElement)
+      .value,
+  ).toBe('12');
+});
+
+test('Should show validation errors', async () => {
+  render(<AddEntityForm onSuccess={() => {}} onClose={() => {}} />);
+
+  fireEvent.submit(screen.getByTestId('add_entity_from_test_id'));
+
+  expect(
+    await screen.findByTestId('error_message_id_0'),
+  ).toHaveTextContent('There are errors to solve');
+});
+
+test('Should show API error', async () => {
+  unwrap.mockRejectedValue(['name must be a string']);
+
+  act(() => {
+    render(<AddEntityForm onSuccess={() => {}} onClose={() => {}} />);
+  });
+
+  await act(async () => {
+    fillRequiredFields();
+    fireEvent.submit(screen.getByTestId('add_entity_from_test_id'));
+    await tick();
+  });
+
+  expect(screen.getByTestId('error_message_id_0').textContent).toBe(
+    'name must be a string',
+  );
 });
