@@ -41,6 +41,26 @@ export type PatchEntityRequest = {
   contact?: Partial<EntityContact>;
 };
 
+export type EntitySortField = 'name' | 'score' | 'dueDate';
+export type EntitySortOrder = 'ASC' | 'DESC';
+
+export interface ListEntitiesQuery {
+  page?: number;
+  limit?: number;
+  q?: string;
+  status?: EntityStatusValue;
+  active?: boolean;
+  sort?: EntitySortField;
+  order?: EntitySortOrder;
+}
+
+export interface ListEntitiesResponse {
+  items: Entity[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export interface EntityFormValues {
   name: string;
   score: number;

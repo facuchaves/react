@@ -1,39 +1,40 @@
 import {useEffect} from 'react';
-import {EntityStatus, getAll} from '../features/entity/entitySlice';
+import {
+  EntityStatus,
+  getAll,
+  setListQuery,
+} from '../features/entity/entitySlice';
 import {useEntityDispatch, useEntitySelector} from './reactReduxHooks';
+import {ListEntitiesQuery} from '../types/entity';
 
 const useEntities = () => {
-  // const [entity, setEntity] = useState({
-  //   loading: true,
-  //   error: false,
-  //   entity: {},
-  // } as any);
-
-  // useEffect(() => {
-  //   getEntity(entityId)
-  //     .then((entityRes) => {
-  //       setEntity({loading: false, error: false, entity: entityRes});
-  //     })
-  //     .catch(() => {
-  //       setEntity({loading: false, error: true, entity: {}});
-  //     });
-  // }, []);
-
-  // return entity;
-
-  const entitiesSelector = useEntitySelector((state) => state.entity);
-
-  const {status, entities} = entitiesSelector;
-
+  const {status, entities, total, page, limit, query} = useEntitySelector(
+    (state) => state.entity,
+  );
   const dispatch = useEntityDispatch();
+  const loading = [EntityStatus.IDLE, EntityStatus.LOADING].includes(status);
 
   useEffect(() => {
     if (EntityStatus.IDLE === status) {
-      dispatch(getAll());
+      dispatch(getAll(query));
     }
-  }, [entities]);
+  }, [dispatch, query, status]);
 
-  return {status, entities, dispatch};
+  const updateQuery = (nextQuery: ListEntitiesQuery) => {
+    dispatch(setListQuery(nextQuery));
+  };
+
+  return {
+    status,
+    loading,
+    entities,
+    total,
+    page,
+    limit,
+    query,
+    dispatch,
+    updateQuery,
+  };
 };
 
 export default useEntities;

@@ -2,29 +2,40 @@ import {apiClient} from './apiClient';
 import {
   CreateEntityRequest,
   Entity,
+  ListEntitiesQuery,
+  ListEntitiesResponse,
   PatchEntityRequest,
   ReplaceEntityRequest,
 } from '../types/entity';
 
-interface ListEntitiesResponse {
-  items: Entity[];
-  total: number;
-  page: number;
-  limit: number;
-}
-
-const unwrapList = (data: Entity[] | ListEntitiesResponse): Entity[] => {
+const toListResponse = (
+  data: Entity[] | ListEntitiesResponse,
+): ListEntitiesResponse => {
   if (Array.isArray(data)) {
-    return data;
+    return {
+      items: data,
+      total: data.length,
+      page: 1,
+      limit: data.length || 10,
+    };
   }
-  return data.items ?? [];
+
+  return {
+    items: data.items ?? [],
+    total: data.total ?? 0,
+    page: data.page ?? 1,
+    limit: data.limit ?? 10,
+  };
 };
 
-export const getEntities = async (): Promise<Entity[]> => {
+export const getEntities = async (
+  query: ListEntitiesQuery = {},
+): Promise<ListEntitiesResponse> => {
   const response = await apiClient.get<Entity[] | ListEntitiesResponse>(
     '/api/resource',
+    {params: query},
   );
-  return unwrapList(response.data);
+  return toListResponse(response.data);
 };
 
 export const getEntity = async (entityId: number): Promise<Entity> => {
