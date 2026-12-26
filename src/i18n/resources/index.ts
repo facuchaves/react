@@ -3,7 +3,6 @@ import entityResource from './entity.resource';
 import footerResource from './footer.resource';
 import dashboardResource from './dashboard.resource';
 
-// TODO Improve this ...
 const resources = {
   en: {
     translation: {
@@ -11,6 +10,14 @@ const resources = {
       ...entityResource.en.translation,
       ...footerResource.en.translation,
       ...dashboardResource.en.translation,
+    },
+  },
+  es: {
+    translation: {
+      ...commonsResource.es.translation,
+      ...entityResource.es.translation,
+      ...footerResource.es.translation,
+      ...dashboardResource.es.translation,
     },
   },
 };

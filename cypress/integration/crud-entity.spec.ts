@@ -37,7 +37,7 @@ describe('Entity CRUD', () => {
       cy.savePatchForm();
       cy.waitForEntityScore(entityId, 33);
       cy.reload();
-      cy.contains('Score: 33').should('be.visible');
+      cy.contains('Puntaje: 33').should('be.visible');
 
       cy.visitEntities();
       cy.searchEntity(updatedName);

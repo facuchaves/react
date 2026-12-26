@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Typography from '@mui/material/Typography';
 import i18n from 'i18next';
 import Button from '@mui/material/Button';
@@ -9,21 +9,44 @@ import {useEntityDispatch} from '../../hooks/reactReduxHooks';
 import {createEntity} from '../../features/entity/entitySlice';
 import {getApiErrorMessages} from '../../services/apiError';
 import AddEntityMethods from './AddEntityHelper';
-import {emptyEntityForm, formToWritePayload} from '../form/entityForm';
+import {
+  emptyEntityForm,
+  formToWritePayload,
+  isFormDirty,
+} from '../form/entityForm';
 import EntityFormFields from '../form/EntityFormFields';
 import {EntityFormValues} from '../../types/entity';
+import useLeaveGuard from '../../hooks/useLeaveGuard';
+import UnsavedChangesDialog from '../../components/UnsavedChangesDialog';
 
 type Props = {
   onSuccess: () => void;
   onClose: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  bindRequestClose?: (requestClose: () => void) => void;
 };
 
-const AddEntityForm = ({onSuccess, onClose}: Props) => {
+const AddEntityForm = ({
+  onSuccess,
+  onClose,
+  onDirtyChange,
+  bindRequestClose,
+}: Props) => {
   const [fieldErrors, setFieldErrors] = useState({} as Record<string, string>);
   const [errorMessages, setErrorMessages] = useState([] as string[]);
   const [loading, setLoading] = useState(false);
   const [entity, setEntity] = useState<EntityFormValues>(emptyEntityForm());
   const dispatch = useEntityDispatch();
+  const dirty = isFormDirty(entity, emptyEntityForm());
+  const leaveGuard = useLeaveGuard(dirty, onClose);
+
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  useEffect(() => {
+    bindRequestClose?.(leaveGuard.requestLeave);
+  }, [bindRequestClose, leaveGuard.requestLeave]);
 
   const validateName = (name: string) => {
     const [isValid, errorMessageKeys] = AddEntityMethods().validateName(name);
@@ -35,20 +58,6 @@ const AddEntityForm = ({onSuccess, onClose}: Props) => {
       setFieldErrors({...fieldErrors, name: i18n.t(errorMessageKeys)});
     }
     return isValid;
-  };
-
-  const validateEmail = (email: string) => {
-    if (email) {
-      const nextErrors = {...fieldErrors};
-      delete nextErrors.email;
-      setFieldErrors(nextErrors);
-      return true;
-    }
-    setFieldErrors({
-      ...fieldErrors,
-      email: i18n.t('entity.form.validations.required'),
-    });
-    return false;
   };
 
   const handleNameChange = (name: string) => {
@@ -90,43 +99,50 @@ const AddEntityForm = ({onSuccess, onClose}: Props) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} data-testid="add_entity_from_test_id">
-      <Stack spacing={2}>
-        <EntityFormFields
-          entity={entity}
-          fieldErrors={fieldErrors}
-          onChange={setEntity}
-          onNameChange={handleNameChange}
-        />
+    <>
+      <form onSubmit={handleSubmit} data-testid="add_entity_from_test_id">
+        <Stack spacing={2}>
+          <EntityFormFields
+            entity={entity}
+            fieldErrors={fieldErrors}
+            onChange={setEntity}
+            onNameChange={handleNameChange}
+          />
 
-        {errorMessages.map((errorMessage, index) => (
-          <Typography
-            key={errorMessage}
-            data-testid={`error_message_id_${index}`}>
-            {errorMessage}
-          </Typography>
-        ))}
+          {errorMessages.map((errorMessage, index) => (
+            <Typography
+              key={errorMessage}
+              data-testid={`error_message_id_${index}`}>
+              {errorMessage}
+            </Typography>
+          ))}
 
-        <Stack spacing={2} direction="row">
-          <LoadingButton
-            size="small"
-            loading={loading}
-            loadingPosition="start"
-            startIcon={<SaveIcon />}
-            variant="contained"
-            type="submit"
-            data-testid="save_entity_button_id">
-            {i18n.t<string>('entity.add.save')}
-          </LoadingButton>
-          <Button
-            variant="text"
-            onClick={onClose}
-            data-testid="close_modal_add_entity_button_id">
-            {i18n.t<string>('entity.add.cancel')}
-          </Button>
+          <Stack spacing={2} direction="row">
+            <LoadingButton
+              size="small"
+              loading={loading}
+              loadingPosition="start"
+              startIcon={<SaveIcon />}
+              variant="contained"
+              type="submit"
+              data-testid="save_entity_button_id">
+              {i18n.t<string>('entity.add.save')}
+            </LoadingButton>
+            <Button
+              variant="text"
+              onClick={leaveGuard.requestLeave}
+              data-testid="close_modal_add_entity_button_id">
+              {i18n.t<string>('entity.add.cancel')}
+            </Button>
+          </Stack>
         </Stack>
-      </Stack>
-    </form>
+      </form>
+      <UnsavedChangesDialog
+        open={leaveGuard.open}
+        onStay={leaveGuard.stay}
+        onLeave={leaveGuard.leave}
+      />
+    </>
   );
 };
 

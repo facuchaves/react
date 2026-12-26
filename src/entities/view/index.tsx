@@ -41,7 +41,10 @@ const Entity = ({entity}: {entity: EntityModel}) => (
         {i18n.t<string>('entity.status')}: {entity.status}
       </PosTypography>
       <PosTypography>
-        {i18n.t<string>('entity.active')}: {entity.active ? 'yes' : 'no'}
+        {i18n.t<string>('entity.active')}:{' '}
+        {entity.active
+          ? i18n.t<string>('common.yes')
+          : i18n.t<string>('common.no')}
       </PosTypography>
       <PosTypography>
         {i18n.t<string>('entity.dueDate')}: {entity.dueDate || '-'}

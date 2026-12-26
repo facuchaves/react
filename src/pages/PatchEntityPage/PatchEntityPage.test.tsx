@@ -1,4 +1,5 @@
 import React from 'react';
+import axios from 'axios';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import PatchEntityPage from './index';
 import {getEntity, patchEntity} from '../../services/entityService';
@@ -16,6 +17,18 @@ const entity = {
   dueDate: '2026-12-31',
   contact: {email: 'detalle@example.com', phone: null},
   imageUrl: null,
+};
+
+const axiosStatusError = (status: number) => {
+  const error = new axios.AxiosError('fail');
+  error.response = {
+    data: {},
+    status,
+    statusText: 'Error',
+    headers: {},
+    config: {} as any,
+  };
+  return error;
 };
 
 beforeEach(() => {
@@ -55,7 +68,7 @@ test('does not send an empty patch', async () => {
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
-    'No fields changed',
+    'No hay campos modificados',
   );
   expect(patchEntity).not.toHaveBeenCalled();
 });
@@ -69,7 +82,7 @@ test('does not submit an invalid patch form', async () => {
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
-    'There are errors to solve',
+    'Hay errores para resolver',
   );
   expect(patchEntity).not.toHaveBeenCalled();
 });
@@ -86,7 +99,7 @@ test('does not submit a patch form without email', async () => {
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
-    'There are errors to solve',
+    'Hay errores para resolver',
   );
   expect(patchEntity).not.toHaveBeenCalled();
 });
@@ -110,15 +123,36 @@ test('cancels the patch and returns to the detail', async () => {
   render(<PatchEntityPage id="4" />);
   await waitForHydratedForm();
 
-  fireEvent.click(screen.getByText('Cancel'));
+  fireEvent.click(screen.getByTestId('cancel_patch_entity_button_id'));
   expect(patchEntity).not.toHaveBeenCalled();
 });
 
-test('shows a load error when the entity is missing', async () => {
+test('asks before leaving a patched form', async () => {
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.change(scoreInput(), {target: {value: '30'}});
+  fireEvent.click(screen.getByTestId('cancel_patch_entity_button_id'));
+  expect(screen.getByTestId('unsaved_changes_dialog_id')).toBeInTheDocument();
+  fireEvent.click(screen.getByTestId('unsaved_leave_button_id'));
+  expect(patchEntity).not.toHaveBeenCalled();
+});
+
+test('shows the not found page when the entity is missing', async () => {
+  vi.mocked(getEntity).mockRejectedValue(axiosStatusError(404));
+  render(<PatchEntityPage id="99" />);
+
+  await waitFor(() =>
+    expect(screen.getByTestId('not_found_page_id')).toBeInTheDocument(),
+  );
+});
+
+test('shows a load error when the entity cannot be loaded', async () => {
   vi.mocked(getEntity).mockRejectedValue(new Error('missing'));
   render(<PatchEntityPage id="99" />);
 
   await waitFor(() =>
-    expect(screen.getByTestId('ErrorIcon')).toBeInTheDocument(),
+    expect(screen.getByTestId('server_error_page_id')).toBeInTheDocument(),
   );
 });

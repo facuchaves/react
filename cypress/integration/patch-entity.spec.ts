@@ -27,15 +27,16 @@ describe('Patch entity', () => {
   it('cancels patch and returns to the detail page', () => {
     cy.openPatchFromList(name);
     cy.fillField('score_test_id', '99');
-    cy.contains('button', 'Cancel').click();
+    cy.getByTestId('cancel_patch_entity_button_id').click();
+    cy.getByTestId('unsaved_leave_button_id').click();
     cy.location('pathname').should('eq', `/entity/${entityId}`);
-    cy.contains('Score: 10').should('be.visible');
+    cy.contains('Puntaje: 10').should('be.visible');
   });
 
   it('fails when no fields changed', () => {
     cy.openPatchFromList(name);
     cy.savePatchForm();
-    cy.expectFormError('No fields changed');
+    cy.expectFormError('No hay campos modificados');
     cy.location('pathname').should('eq', `/entity/${entityId}/patch`);
   });
 
@@ -51,16 +52,19 @@ describe('Patch entity', () => {
     cy.openPatchFromList(name);
     cy.clearField('name_test_id');
     cy.savePatchForm();
-    cy.getByTestId('name_test_id').should('contain', 'This field is required');
-    cy.expectFormError('There are errors to solve');
+    cy.getByTestId('name_test_id').should('contain', 'Este campo es obligatorio');
+    cy.expectFormError('Hay errores para resolver');
   });
 
   it('fails when email is empty', () => {
     cy.openPatchFromList(name);
     cy.clearField('email_test_id');
     cy.savePatchForm();
-    cy.getByTestId('email_test_id').should('contain', 'This field is required');
-    cy.expectFormError('There are errors to solve');
+    cy.getByTestId('email_test_id').should(
+      'contain',
+      'Este campo es obligatorio',
+    );
+    cy.expectFormError('Hay errores para resolver');
   });
 
   it('fails when email format is invalid', () => {
@@ -96,7 +100,7 @@ describe('Patch entity', () => {
   it('shows an error for a missing entity', () => {
     cy.visit('/entity/999999/patch');
     cy.get('[data-testid="patch_entity_form_test_id"]').should('not.exist');
-    cy.get('[data-testid="ErrorIcon"]').should('exist');
+    cy.getByTestId('not_found_page_id').should('be.visible');
   });
 
   it('patches only the name', () => {
@@ -107,7 +111,7 @@ describe('Patch entity', () => {
     cy.waitForEntityName(entityId, updatedName);
     cy.reload();
     cy.contains(updatedName).should('be.visible');
-    cy.contains('Score: 10').should('be.visible');
+    cy.contains('Puntaje: 10').should('be.visible');
     cy.contains('Email: patch@example.com').should('be.visible');
   });
 
@@ -118,7 +122,7 @@ describe('Patch entity', () => {
     cy.savePatchForm();
     cy.waitForEntityScore(entityId, 22);
     cy.reload();
-    cy.contains('Score: 22').should('be.visible');
+    cy.contains('Puntaje: 22').should('be.visible');
   });
 
   it('patches only the description', () => {
@@ -127,7 +131,7 @@ describe('Patch entity', () => {
     cy.savePatchForm();
     cy.waitForEntityField(entityId, 'description', 'Patched description');
     cy.reload();
-    cy.contains('Description: Patched description').should('be.visible');
+    cy.contains('Descripción: Patched description').should('be.visible');
   });
 
   it('patches only the status', () => {
@@ -136,7 +140,7 @@ describe('Patch entity', () => {
     cy.savePatchForm();
     cy.waitForEntityField(entityId, 'status', 'ACTIVE');
     cy.reload();
-    cy.contains('Status: ACTIVE').should('be.visible');
+    cy.contains('Estado: ACTIVE').should('be.visible');
   });
 
   it('patches only the active flag', () => {
@@ -145,7 +149,7 @@ describe('Patch entity', () => {
     cy.savePatchForm();
     cy.waitForEntityField(entityId, 'active', false);
     cy.reload();
-    cy.contains('Active: no').should('be.visible');
+    cy.contains('Activo: no').should('be.visible');
   });
 
   it('patches only the due date', () => {
@@ -154,7 +158,7 @@ describe('Patch entity', () => {
     cy.savePatchForm();
     cy.waitForEntityField(entityId, 'dueDate', '2026-08-08');
     cy.reload();
-    cy.contains('Due date: 2026-08-08').should('be.visible');
+    cy.contains('Fecha: 2026-08-08').should('be.visible');
   });
 
   it('patches only the phone', () => {
@@ -163,7 +167,7 @@ describe('Patch entity', () => {
     cy.savePatchForm();
     cy.waitForEntityField(entityId, 'phone', '444');
     cy.reload();
-    cy.contains('Phone: 444').should('be.visible');
+    cy.contains('Teléfono: 444').should('be.visible');
   });
 
   it('patches only the email', () => {

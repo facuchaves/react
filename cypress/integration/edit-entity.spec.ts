@@ -27,7 +27,8 @@ describe('Edit entity', () => {
   it('cancels edit and returns to the detail page', () => {
     cy.openEditFromList(name);
     cy.fillField('name_test_id', `${name} ignored`);
-    cy.contains('button', 'Cancel').click();
+    cy.getByTestId('cancel_edit_entity_button_id').click();
+    cy.getByTestId('unsaved_leave_button_id').click();
     cy.location('pathname').should('eq', `/entity/${entityId}`);
     cy.contains(name).should('be.visible');
   });
@@ -45,16 +46,19 @@ describe('Edit entity', () => {
     cy.openEditFromList(name);
     cy.clearField('name_test_id');
     cy.saveEditForm();
-    cy.getByTestId('name_test_id').should('contain', 'This field is required');
-    cy.expectFormError('There are errors to solve');
+    cy.getByTestId('name_test_id').should('contain', 'Este campo es obligatorio');
+    cy.expectFormError('Hay errores para resolver');
   });
 
   it('fails when email is empty', () => {
     cy.openEditFromList(name);
     cy.clearField('email_test_id');
     cy.saveEditForm();
-    cy.getByTestId('email_test_id').should('contain', 'This field is required');
-    cy.expectFormError('There are errors to solve');
+    cy.getByTestId('email_test_id').should(
+      'contain',
+      'Este campo es obligatorio',
+    );
+    cy.expectFormError('Hay errores para resolver');
   });
 
   it('fails when email format is invalid', () => {
@@ -98,7 +102,7 @@ describe('Edit entity', () => {
   it('shows an error for a missing entity', () => {
     cy.visit('/entity/999999/edit');
     cy.get('[data-testid="edit_entity_form_test_id"]').should('not.exist');
-    cy.get('[data-testid="ErrorIcon"]').should('exist');
+    cy.getByTestId('not_found_page_id').should('be.visible');
   });
 
   it('replaces every field with PUT', () => {
@@ -119,12 +123,12 @@ describe('Edit entity', () => {
     cy.waitForEntityName(entityId, updatedName);
     cy.reload();
     cy.contains(updatedName).should('be.visible');
-    cy.contains('Score: 44').should('be.visible');
-    cy.contains('Description: Replaced description').should('be.visible');
-    cy.contains('Status: ARCHIVED').should('be.visible');
-    cy.contains('Active: no').should('be.visible');
-    cy.contains('Due date: 2026-06-15').should('be.visible');
+    cy.contains('Puntaje: 44').should('be.visible');
+    cy.contains('Descripción: Replaced description').should('be.visible');
+    cy.contains('Estado: ARCHIVED').should('be.visible');
+    cy.contains('Activo: no').should('be.visible');
+    cy.contains('Fecha: 2026-06-15').should('be.visible');
     cy.contains('Email: replaced@example.com').should('be.visible');
-    cy.contains('Phone: 222').should('be.visible');
+    cy.contains('Teléfono: 222').should('be.visible');
   });
 });

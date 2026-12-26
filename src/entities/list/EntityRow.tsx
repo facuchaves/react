@@ -4,6 +4,7 @@ import TableRow from '@mui/material/TableRow';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import TuneIcon from '@mui/icons-material/Tune';
+import i18n from 'i18next';
 import {Entity} from '../../types/entity';
 
 type Props = {
@@ -32,7 +33,9 @@ const EntityRow = ({entity, onClick, onEdit, onPatch, onDelete}: Props) => (
     </TableCell>
     <TableCell>{entity.score}</TableCell>
     <TableCell>{entity.status}</TableCell>
-    <TableCell>{entity.active ? 'yes' : 'no'}</TableCell>
+    <TableCell>
+      {entity.active ? i18n.t<string>('common.yes') : i18n.t<string>('common.no')}
+    </TableCell>
     <TableCell>{entity.dueDate || '-'}</TableCell>
     <TableCell>{entity.contact.email}</TableCell>
     <TableCell>

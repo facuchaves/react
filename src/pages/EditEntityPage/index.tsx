@@ -1,7 +1,5 @@
 import React, {useState} from 'react';
-import LinearProgress from '@mui/material/LinearProgress';
 import Box from '@mui/material/Box';
-import ErrorIcon from '@mui/icons-material/Error';
 import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -10,34 +8,41 @@ import {useLocation} from 'wouter';
 import i18n from 'i18next';
 import useEntity from '../../hooks/useEntity';
 import EntityFormFields from '../../entities/form/EntityFormFields';
-import {formToWritePayload} from '../../entities/form/entityForm';
+import {
+  entityToForm,
+  formToWritePayload,
+  isFormDirty,
+} from '../../entities/form/entityForm';
 import {useHydratedEntityForm} from '../../entities/form/useHydratedEntityForm';
 import {replaceEntity} from '../../services/entityService';
 import {getApiErrorMessages} from '../../services/apiError';
 import constants from '../../constants/router.constants';
 import AddEntityMethods from '../../entities/add/AddEntityHelper';
+import EntityLoadState from '../EntityLoadState';
+import useLeaveGuard from '../../hooks/useLeaveGuard';
+import UnsavedChangesDialog from '../../components/UnsavedChangesDialog';
 
 const EditEntityPage = ({id}: {id: string}) => {
   const entityId = parseInt(id, 10);
-  const {loading, error, entity} = useEntity(entityId);
+  const {loading, error, notFound, entity} = useEntity(entityId);
   const [, setLocation] = useLocation();
   const [form, setForm] = useHydratedEntityForm(entity);
   const [fieldErrors, setFieldErrors] = useState({} as Record<string, string>);
   const [errorMessages, setErrorMessages] = useState([] as string[]);
   const [saving, setSaving] = useState(false);
-
-  if (loading || (entity && !form)) {
-    return (
-      <Box sx={{width: '100%'}}>
-        <LinearProgress />
-      </Box>
-    );
-  }
-
-  if (error || !entity || !form) return <ErrorIcon />;
+  const dirty = Boolean(
+    entity && form && isFormDirty(form, entityToForm(entity)),
+  );
+  const leaveGuard = useLeaveGuard(dirty, () =>
+    setLocation(`${constants.router.entity_prefix}${entityId}`),
+  );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!form) {
+      return;
+    }
+
     setSaving(true);
     setErrorMessages([]);
 
@@ -64,43 +69,55 @@ const EditEntityPage = ({id}: {id: string}) => {
   };
 
   return (
-    <Box sx={{maxWidth: 480, p: 2}}>
-      <Typography variant="h5" sx={{mb: 2}}>
-        {i18n.t<string>('entity.edit.title')}
-      </Typography>
-      <form onSubmit={handleSubmit} data-testid="edit_entity_form_test_id">
-        <Stack spacing={2}>
-          <EntityFormFields
-            entity={form}
-            fieldErrors={fieldErrors}
-            onChange={(next) => setForm(next)}
-            onNameChange={(name) => setForm({...form, name})}
+    <EntityLoadState
+      loading={loading}
+      error={error}
+      notFound={notFound}
+      ready={Boolean(entity && form)}>
+      {entity && form ? (
+        <Box sx={{maxWidth: 480, p: 2}}>
+          <Typography variant="h5" sx={{mb: 2}}>
+            {i18n.t<string>('entity.edit.title')}
+          </Typography>
+          <form onSubmit={handleSubmit} data-testid="edit_entity_form_test_id">
+            <Stack spacing={2}>
+              <EntityFormFields
+                entity={form}
+                fieldErrors={fieldErrors}
+                onChange={(next) => setForm(next)}
+                onNameChange={(name) => setForm({...form, name})}
+              />
+              {errorMessages.map((errorMessage, index) => (
+                <Typography
+                  key={errorMessage}
+                  data-testid={`error_message_id_${index}`}>
+                  {errorMessage}
+                </Typography>
+              ))}
+              <Stack direction="row" spacing={2}>
+                <LoadingButton
+                  loading={saving}
+                  variant="contained"
+                  type="submit"
+                  data-testid="save_edit_entity_button_id">
+                  {i18n.t<string>('entity.add.save')}
+                </LoadingButton>
+                <Button
+                  data-testid="cancel_edit_entity_button_id"
+                  onClick={leaveGuard.requestLeave}>
+                  {i18n.t<string>('entity.add.cancel')}
+                </Button>
+              </Stack>
+            </Stack>
+          </form>
+          <UnsavedChangesDialog
+            open={leaveGuard.open}
+            onStay={leaveGuard.stay}
+            onLeave={leaveGuard.leave}
           />
-          {errorMessages.map((errorMessage, index) => (
-            <Typography
-              key={errorMessage}
-              data-testid={`error_message_id_${index}`}>
-              {errorMessage}
-            </Typography>
-          ))}
-          <Stack direction="row" spacing={2}>
-            <LoadingButton
-              loading={saving}
-              variant="contained"
-              type="submit"
-              data-testid="save_edit_entity_button_id">
-              {i18n.t<string>('entity.add.save')}
-            </LoadingButton>
-            <Button
-              onClick={() =>
-                setLocation(`${constants.router.entity_prefix}${entityId}`)
-              }>
-              {i18n.t<string>('entity.add.cancel')}
-            </Button>
-          </Stack>
-        </Stack>
-      </form>
-    </Box>
+        </Box>
+      ) : null}
+    </EntityLoadState>
   );
 };
 

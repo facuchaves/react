@@ -64,7 +64,7 @@ describe('Query entities', () => {
       1,
     );
     cy.getByTestId('entities_pagination_id').should('be.visible');
-    cy.getByTestId('entities_page_label_id').should('contain', 'Page 1 of');
+    cy.getByTestId('entities_page_label_id').should('contain', 'Página 1 de');
   });
 
   it('searches by name', () => {
@@ -75,7 +75,10 @@ describe('Query entities', () => {
 
   it('shows the empty state when search has no matches', () => {
     cy.searchByName(`${prefix} missing result`);
-    cy.getByTestId('entities_empty_id').should('contain', 'No entities found');
+    cy.getByTestId('entities_empty_id').should(
+      'contain',
+      'No se encontraron entidades',
+    );
   });
 
   it('filters by status', () => {
@@ -92,34 +95,34 @@ describe('Query entities', () => {
   });
 
   it('filters by active entities', () => {
-    cy.applyListFilters({q: prefix, active: 'Yes'});
+    cy.applyListFilters({q: prefix, active: 'Sí'});
     cy.getByTestId(`row-entity-name-${draftId}`).should('be.visible');
     cy.getByTestId(`row-entity-name-${archivedId}`).should('be.visible');
     cy.getByTestId(`table-row-entity-id-${activeId}`).should('not.exist');
   });
 
   it('combines search, status and active filters', () => {
-    cy.applyListFilters({q: prefix, status: 'ARCHIVED', active: 'Yes'});
+    cy.applyListFilters({q: prefix, status: 'ARCHIVED', active: 'Sí'});
     cy.getByTestId(`row-entity-name-${archivedId}`).should('be.visible');
     cy.get('[data-testid^="table-row-entity-id-"]').should('have.length', 1);
   });
 
   it('sorts by score descending', () => {
-    cy.applyListFilters({q: prefix, sort: 'Score', order: 'DESC'});
+    cy.applyListFilters({q: prefix, sort: 'Puntaje', order: 'DESC'});
     cy.get('[data-testid^="row-entity-name-"]')
       .first()
       .should('contain', archivedName);
   });
 
   it('sorts by name descending', () => {
-    cy.applyListFilters({q: pagePrefix, sort: 'Name', order: 'DESC'});
+    cy.applyListFilters({q: pagePrefix, sort: 'Nombre', order: 'DESC'});
     cy.get('[data-testid^="row-entity-name-"]')
       .first()
       .should('contain', `${pagePrefix} 11`);
   });
 
   it('sorts by due date ascending', () => {
-    cy.applyListFilters({q: prefix, sort: 'Due date', order: 'ASC'});
+    cy.applyListFilters({q: prefix, sort: 'Fecha', order: 'ASC'});
     cy.get('[data-testid^="table-row-entity-id-"]').should(
       'have.length.at.least',
       1,
@@ -127,10 +130,10 @@ describe('Query entities', () => {
   });
 
   it('paginates filtered results', () => {
-    cy.applyListFilters({q: pagePrefix, sort: 'Name', order: 'ASC'});
+    cy.applyListFilters({q: pagePrefix, sort: 'Nombre', order: 'ASC'});
     cy.getByTestId('entities_page_label_id').should(
       'contain',
-      'Page 1 of 2 (11)',
+      'Página 1 de 2 (11)',
     );
     cy.get('[data-testid^="table-row-entity-id-"]').should('have.length', 10);
     cy.contains(`${pagePrefix} 01`).should('be.visible');
@@ -140,7 +143,7 @@ describe('Query entities', () => {
     cy.waitForListReady();
     cy.getByTestId('entities_page_label_id').should(
       'contain',
-      'Page 2 of 2 (11)',
+      'Página 2 de 2 (11)',
     );
     cy.contains(`${pagePrefix} 11`).should('be.visible');
     cy.get('[data-testid^="table-row-entity-id-"]').should('have.length', 1);
@@ -149,17 +152,17 @@ describe('Query entities', () => {
     cy.waitForListReady();
     cy.getByTestId('entities_page_label_id').should(
       'contain',
-      'Page 1 of 2 (11)',
+      'Página 1 de 2 (11)',
     );
   });
 
   it('resets to the first page when searching again', () => {
-    cy.applyListFilters({q: pagePrefix, sort: 'Name', order: 'ASC'});
+    cy.applyListFilters({q: pagePrefix, sort: 'Nombre', order: 'ASC'});
     cy.getByTestId('entities_next_page_id').click();
     cy.waitForListReady();
-    cy.getByTestId('entities_page_label_id').should('contain', 'Page 2 of 2');
+    cy.getByTestId('entities_page_label_id').should('contain', 'Página 2 de 2');
     cy.searchByName(pagePrefix);
-    cy.getByTestId('entities_page_label_id').should('contain', 'Page 1 of 2');
+    cy.getByTestId('entities_page_label_id').should('contain', 'Página 1 de 2');
   });
 
   it('opens the detail from a row', () => {
@@ -167,24 +170,24 @@ describe('Query entities', () => {
     cy.getByTestId(`row-entity-name-${draftId}`).click();
     cy.location('pathname').should('eq', `/entity/${draftId}`);
     cy.contains(draftName).should('be.visible');
-    cy.contains('Score: 5').should('be.visible');
-    cy.contains('Status: DRAFT').should('be.visible');
+    cy.contains('Puntaje: 5').should('be.visible');
+    cy.contains('Estado: DRAFT').should('be.visible');
     cy.getByTestId('open_edit_entity_button_id').should('be.visible');
     cy.getByTestId('open_patch_entity_button_id').should('be.visible');
   });
 
   it('shows an error for a missing detail', () => {
     cy.visit('/entity/999999');
-    cy.get('[data-testid="ErrorIcon"]').should('exist');
+    cy.getByTestId('not_found_page_id').should('be.visible');
     cy.getByTestId('open_edit_entity_button_id').should('not.exist');
   });
 
   it('uploads and deletes an image from the detail page', () => {
     cy.visit(`/entity/${draftId}`);
-    cy.getByTestId('entity_image_empty_id').should('contain', 'No image');
+    cy.getByTestId('entity_image_empty_id').should('contain', 'Sin imagen');
     cy.uploadEntityImage();
     cy.getByTestId('entity_image_preview_id').should('be.visible');
     cy.getByTestId('entity_image_delete_id').click();
-    cy.getByTestId('entity_image_empty_id').should('contain', 'No image');
+    cy.getByTestId('entity_image_empty_id').should('contain', 'Sin imagen');
   });
 });

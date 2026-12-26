@@ -46,6 +46,22 @@ test('Should close', () => {
   expect(handleClose).toHaveBeenCalledTimes(1);
 });
 
+test('asks before closing a dirty add form', () => {
+  const handleClose = vi.fn();
+  render(<AddEntityForm onSuccess={() => {}} onClose={handleClose} />);
+
+  fireEvent.change(
+    document.querySelector('[data-testid="name_test_id"] input') as Element,
+    {target: {value: 'borrador'}},
+  );
+  fireEvent.click(screen.getByTestId('close_modal_add_entity_button_id'));
+  expect(screen.getByTestId('unsaved_changes_dialog_id')).toBeInTheDocument();
+  expect(handleClose).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByTestId('unsaved_leave_button_id'));
+  expect(handleClose).toHaveBeenCalledTimes(1);
+});
+
 test('Should call success', async () => {
   const handleSuccess = vi.fn();
   unwrap.mockResolvedValue([]);
@@ -101,12 +117,12 @@ test('Should show validation errors', async () => {
 
   expect(
     await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('There are errors to solve');
+  ).toHaveTextContent('Hay errores para resolver');
   expect(screen.getByTestId('name_test_id')).toHaveTextContent(
-    'This field is required',
+    'Este campo es obligatorio',
   );
   expect(screen.getByTestId('email_test_id')).toHaveTextContent(
-    'This field is required',
+    'Este campo es obligatorio',
   );
 });
 
@@ -121,9 +137,9 @@ test('Should show a name error when only email is filled', async () => {
 
   expect(
     await screen.findByTestId('error_message_id_0'),
-  ).toHaveTextContent('There are errors to solve');
+  ).toHaveTextContent('Hay errores para resolver');
   expect(screen.getByTestId('name_test_id')).toHaveTextContent(
-    'This field is required',
+    'Este campo es obligatorio',
   );
 });
 

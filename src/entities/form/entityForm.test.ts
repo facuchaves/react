@@ -4,6 +4,7 @@ import {
   formToPatchPayload,
   formToWritePayload,
   isEmptyPatch,
+  isFormDirty,
 } from './entityForm';
 import {Entity} from '../../types/entity';
 
@@ -66,6 +67,13 @@ test('returns an empty patch when nothing changed', () => {
   expect(isEmptyPatch(formToPatchPayload(entity, entityToForm(entity)))).toBe(
     true,
   );
+});
+
+test('detects dirty form values', () => {
+  expect(isFormDirty(entityToForm(entity), entityToForm(entity))).toBe(false);
+  expect(
+    isFormDirty({...entityToForm(entity), name: 'Otro'}, entityToForm(entity)),
+  ).toBe(true);
 });
 
 test('patches remaining scalar fields when they change', () => {

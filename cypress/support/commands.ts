@@ -141,6 +141,11 @@ Cypress.Commands.add('openAddModal', () => {
 
 Cypress.Commands.add('closeAddModal', () => {
   cy.getByTestId('close_modal_add_entity_button_id').click();
+  cy.get('body').then(($body) => {
+    if ($body.find('[data-testid="unsaved_leave_button_id"]').length) {
+      cy.getByTestId('unsaved_leave_button_id').click();
+    }
+  });
   cy.getByTestId('modal_add_entity_test_id').should('not.exist');
 });
 
@@ -195,16 +200,16 @@ Cypress.Commands.add(
       }
     }
     if (filters.status) {
-      cy.selectSearchFilter('Status', filters.status);
+      cy.selectSearchFilter('Estado', filters.status);
     }
     if (filters.active) {
-      cy.selectSearchFilter('Active', filters.active);
+      cy.selectSearchFilter('Activo', filters.active);
     }
     if (filters.sort) {
-      cy.selectSearchFilter('Sort', filters.sort);
+      cy.selectSearchFilter('Ordenar', filters.sort);
     }
     if (filters.order) {
-      cy.selectSearchFilter('Order', filters.order);
+      cy.selectSearchFilter('Sentido', filters.order);
     }
     cy.getByTestId('search_entity_submit_id').click({force: true});
     cy.waitForListReady();
@@ -293,9 +298,9 @@ Cypress.Commands.add('expectFormError', (message: string) => {
 });
 
 Cypress.Commands.add('expectRequiredFields', () => {
-  cy.getByTestId('name_test_id').should('contain', 'This field is required');
-  cy.getByTestId('email_test_id').should('contain', 'This field is required');
-  cy.expectFormError('There are errors to solve');
+  cy.getByTestId('name_test_id').should('contain', 'Este campo es obligatorio');
+  cy.getByTestId('email_test_id').should('contain', 'Este campo es obligatorio');
+  cy.expectFormError('Hay errores para resolver');
 });
 
 Cypress.Commands.add('deleteEntityById', (entityToDeleteId: number) => {

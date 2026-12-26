@@ -64,7 +64,7 @@ test('shows an empty state', async () => {
   renderList();
 
   expect(await screen.findByTestId('entities_empty_id')).toHaveTextContent(
-    'No entities found',
+    'No se encontraron entidades',
   );
 });
 

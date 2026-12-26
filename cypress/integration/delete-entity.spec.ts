@@ -32,12 +32,12 @@ describe('Delete entity', () => {
     cy.visitEntities();
     cy.searchEntity(cancelName);
     cy.getByTestId(`button-delete-entity-id-${cancelId}`).click();
-    cy.contains('Delete entity').should('be.visible');
-    cy.contains('Are you sure you want to delete this entity ?').should(
+    cy.contains('Eliminar entidad').should('be.visible');
+    cy.contains('¿Seguro que querés eliminar esta entidad?').should(
       'be.visible',
     );
     cy.getByTestId('close_delete_entity_dialog_button').click();
-    cy.contains('Delete entity').should('not.exist');
+    cy.contains('Eliminar entidad').should('not.exist');
     cy.getByTestId(`table-row-entity-id-${cancelId}`).should('exist');
     cy.request(`${Cypress.env('apiUrl')}/api/resource/${cancelId}`)
       .its('status')
@@ -51,7 +51,10 @@ describe('Delete entity', () => {
     cy.deleteEntityById(deleteId);
     cy.waitForEntityDeleted(deleteId, deleteName);
     cy.waitUntilDeletedFromList(deleteId, deleteName);
-    cy.getByTestId('entities_empty_id').should('contain', 'No entities found');
+    cy.getByTestId('entities_empty_id').should(
+      'contain',
+      'No se encontraron entidades',
+    );
     deleteId = 0;
   });
 });
