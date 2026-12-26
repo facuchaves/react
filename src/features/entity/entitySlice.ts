@@ -6,7 +6,7 @@ import {
   deleteEntity as deleteEntityRequest,
   getEntities,
 } from '../../services/entityService';
-import {Entity} from '../../types/entity';
+import {CreateEntityRequest, Entity} from '../../types/entity';
 
 export enum EntityStatus {
   IDLE = 'idle',
@@ -29,7 +29,7 @@ export const getAll = createAsyncThunk(`entities/getAll`, getEntities);
 
 export const createEntity = createAsyncThunk(
   'entities/create',
-  async (payload: Omit<Entity, 'id' | 'imageUrl'>, {rejectWithValue}) => {
+  async (payload: CreateEntityRequest, {rejectWithValue}) => {
     try {
       await createEntityRequest(payload);
       return await getEntities();

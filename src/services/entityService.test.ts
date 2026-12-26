@@ -4,6 +4,8 @@ import {
   deleteEntity,
   getEntities,
   getEntity,
+  patchEntity,
+  replaceEntity,
 } from './entityService';
 
 vi.mock('./apiClient', () => ({
@@ -11,6 +13,8 @@ vi.mock('./apiClient', () => ({
     get: vi.fn(),
     post: vi.fn(),
     delete: vi.fn(),
+    put: vi.fn(),
+    patch: vi.fn(),
   },
 }));
 
@@ -66,6 +70,30 @@ test('creates without sending id', async () => {
 
   await createEntity(payload);
   expect(mockedClient.post).toHaveBeenCalledWith('/api/resource', payload);
+});
+
+test('replaces without sending id', async () => {
+  mockedClient.put.mockResolvedValue({data: entity});
+  const payload = {
+    name: 'B',
+    score: 10,
+    description: null,
+    active: true,
+    status: 'DRAFT' as const,
+    dueDate: null,
+    contact: {email: 'b@example.com', phone: null},
+  };
+
+  await replaceEntity(2, payload);
+  expect(mockedClient.put).toHaveBeenCalledWith('/api/resource/2', payload);
+});
+
+test('patches only the given fields', async () => {
+  mockedClient.patch.mockResolvedValue({data: entity});
+  await patchEntity(2, {score: 11});
+  expect(mockedClient.patch).toHaveBeenCalledWith('/api/resource/2', {
+    score: 11,
+  });
 });
 
 test('deletes by id', async () => {

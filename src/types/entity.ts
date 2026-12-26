@@ -19,6 +19,28 @@ export interface Entity {
   imageUrl?: string | null;
 }
 
+export type CreateEntityRequest = {
+  name: string;
+  score: number;
+  description?: string | null;
+  active: boolean;
+  status: EntityStatusValue;
+  dueDate?: string | null;
+  contact: EntityContact;
+};
+
+export type ReplaceEntityRequest = CreateEntityRequest;
+
+export type PatchEntityRequest = {
+  name?: string;
+  score?: number;
+  description?: string | null;
+  active?: boolean;
+  status?: EntityStatusValue;
+  dueDate?: string | null;
+  contact?: Partial<EntityContact>;
+};
+
 export interface EntityFormValues {
   name: string;
   score: number;

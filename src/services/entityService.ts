@@ -1,5 +1,10 @@
 import {apiClient} from './apiClient';
-import {Entity} from '../types/entity';
+import {
+  CreateEntityRequest,
+  Entity,
+  PatchEntityRequest,
+  ReplaceEntityRequest,
+} from '../types/entity';
 
 interface ListEntitiesResponse {
   items: Entity[];
@@ -28,9 +33,31 @@ export const getEntity = async (entityId: number): Promise<Entity> => {
 };
 
 export const createEntity = async (
-  entityToCreate: Omit<Entity, 'id' | 'imageUrl'>,
+  entityToCreate: CreateEntityRequest,
 ): Promise<Entity> => {
   const response = await apiClient.post<Entity>('/api/resource', entityToCreate);
+  return response.data;
+};
+
+export const replaceEntity = async (
+  entityId: number,
+  entityToReplace: ReplaceEntityRequest,
+): Promise<Entity> => {
+  const response = await apiClient.put<Entity>(
+    `/api/resource/${entityId}`,
+    entityToReplace,
+  );
+  return response.data;
+};
+
+export const patchEntity = async (
+  entityId: number,
+  entityToPatch: PatchEntityRequest,
+): Promise<Entity> => {
+  const response = await apiClient.patch<Entity>(
+    `/api/resource/${entityId}`,
+    entityToPatch,
+  );
   return response.data;
 };
 
