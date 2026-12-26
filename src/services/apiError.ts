@@ -1,5 +1,8 @@
 import axios from 'axios';
 
+export const getHttpStatus = (error: unknown) =>
+  axios.isAxiosError(error) ? error.response?.status : undefined;
+
 export const getApiErrorMessages = (error: unknown): string[] => {
   if (axios.isAxiosError(error)) {
     const message = error.response?.data?.message;
@@ -15,5 +18,5 @@ export const getApiErrorMessages = (error: unknown): string[] => {
     return [error.message];
   }
 
-  return ['An unexpected error ocurrs ... Try it later.'];
+  return ['Ocurrió un error inesperado. Probá más tarde.'];
 };

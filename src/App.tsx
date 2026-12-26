@@ -3,11 +3,14 @@ import React from 'react';
 // import aws_exports from './aws-exports';
 import Router from './router';
 import Dashboard from './layouts/Dashboard';
+import ErrorBoundary from './components/ErrorBoundary';
 // Amplify.configure(aws_exports);
 
 const App = () => (
   <Dashboard>
-    <Router />
+    <ErrorBoundary>
+      <Router />
+    </ErrorBoundary>
   </Dashboard>
 );
 

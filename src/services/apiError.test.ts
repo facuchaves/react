@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {getApiErrorMessages} from './apiError';
+import {getApiErrorMessages, getHttpStatus} from './apiError';
 
 test('reads array messages from the API', () => {
   const error = new axios.AxiosError('fail');
@@ -46,6 +46,20 @@ test('falls back to the error message', () => {
 
 test('falls back to a generic message', () => {
   expect(getApiErrorMessages('boom')).toEqual([
-    'An unexpected error ocurrs ... Try it later.',
+    'Ocurrió un error inesperado. Probá más tarde.',
   ]);
+});
+
+test('reads the HTTP status from an Axios error', () => {
+  const error = new axios.AxiosError('missing');
+  error.response = {
+    data: {},
+    status: 404,
+    statusText: 'Not Found',
+    headers: {},
+    config: {} as any,
+  };
+
+  expect(getHttpStatus(error)).toBe(404);
+  expect(getHttpStatus(new Error('network'))).toBeUndefined();
 });

@@ -6,6 +6,13 @@ const footerResource = {
       },
     },
   },
+  es: {
+    translation: {
+      footer: {
+        title: 'Pie de página',
+      },
+    },
+  },
 };
 
 export default footerResource;

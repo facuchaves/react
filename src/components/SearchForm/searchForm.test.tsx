@@ -40,13 +40,13 @@ test('submits status, active, sort, and order filters', () => {
     />,
   );
 
-  openSelect('Status');
+  openSelect('Estado');
   fireEvent.click(screen.getByRole('option', {name: 'ACTIVE'}));
-  openSelect('Active');
+  openSelect('Activo');
   fireEvent.click(screen.getByRole('option', {name: 'No'}));
-  openSelect('Sort');
-  fireEvent.click(screen.getByRole('option', {name: 'Score'}));
-  openSelect('Order');
+  openSelect('Ordenar');
+  fireEvent.click(screen.getByRole('option', {name: 'Puntaje'}));
+  openSelect('Sentido');
   fireEvent.click(screen.getByRole('option', {name: 'DESC'}));
   fireEvent.submit(screen.getByTestId('search_entity_from_test_id'));
 

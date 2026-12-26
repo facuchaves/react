@@ -30,6 +30,9 @@ const entitiyResource = {
           action: 'Patch',
           empty: 'No fields changed',
         },
+        detail: {
+          loading: 'Loading entity...',
+        },
         list: {
           search: 'Search',
           any: 'Any',
@@ -63,6 +66,78 @@ const entitiyResource = {
           },
           error: {
             generic: 'An unexpected error ocurrs ... Try it later.',
+          },
+        },
+      },
+    },
+  },
+  es: {
+    translation: {
+      entity: {
+        info: 'Información de la entidad',
+        id: 'ID de la entidad',
+        name: 'Nombre',
+        score: 'Puntaje',
+        description: 'Descripción',
+        active: 'Activo',
+        status: 'Estado',
+        dueDate: 'Fecha',
+        contact: {
+          email: 'Email',
+          phone: 'Teléfono',
+        },
+        actions: 'Acciones',
+        delete: {
+          title: 'Eliminar entidad',
+          text: '¿Seguro que querés eliminar esta entidad?',
+          close: 'Cerrar',
+          agree: 'Sí',
+        },
+        edit: {
+          title: 'Editar entidad',
+          action: 'Editar',
+        },
+        patch: {
+          title: 'Edición parcial',
+          action: 'Parche',
+          empty: 'No hay campos modificados',
+        },
+        detail: {
+          loading: 'Cargando entidad...',
+        },
+        list: {
+          search: 'Buscar',
+          any: 'Cualquiera',
+          yes: 'Sí',
+          no: 'No',
+          sort: 'Ordenar',
+          order: 'Sentido',
+          empty: 'No se encontraron entidades',
+          prev: 'Anterior',
+          next: 'Siguiente',
+          page: 'Página {{page}} de {{lastPage}} ({{total}})',
+        },
+        image: {
+          title: 'Imagen',
+          empty: 'Sin imagen',
+          upload: 'Subir imagen',
+          delete: 'Eliminar imagen',
+        },
+        add: {
+          save: 'Guardar',
+          cancel: 'Cancelar',
+          modal: {
+            title: 'Agregar entidad',
+          },
+          successMessage: 'Entidad agregada',
+        },
+        form: {
+          validations: {
+            required: 'Este campo es obligatorio',
+            errors: 'Hay errores para resolver',
+          },
+          error: {
+            generic: 'Ocurrió un error inesperado. Probá más tarde.',
           },
         },
       },

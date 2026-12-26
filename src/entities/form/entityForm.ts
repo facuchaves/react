@@ -91,3 +91,11 @@ export const formToPatchPayload = (
 
 export const isEmptyPatch = (patch: PatchEntityRequest) =>
   Object.keys(patch).length === 0;
+
+export const isFormDirty = (
+  current: EntityFormValues,
+  original: EntityFormValues,
+) =>
+  JSON.stringify(formToWritePayload(current)) !==
+  JSON.stringify(formToWritePayload(original));
+

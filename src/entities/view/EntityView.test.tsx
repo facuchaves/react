@@ -1,6 +1,7 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react';
 import EntityView from './index';
+import '../../i18n';
 
 test('shows the full entity model', () => {
   render(
@@ -45,5 +46,5 @@ test('shows dashes when optional fields are empty', () => {
   );
 
   expect(screen.getAllByText(/-/).length).toBeGreaterThan(0);
-  expect(screen.getByText(/no/)).toBeInTheDocument();
+  expect(screen.getByText(/Activo:\s*no/)).toBeInTheDocument();
 });

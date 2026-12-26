@@ -2,6 +2,7 @@ import React from 'react';
 import {fireEvent, render, screen} from '@testing-library/react';
 import EntityRow from './EntityRow';
 import {Entity} from '../../types/entity';
+import '../../i18n';
 
 const entity: Entity = {
   id: 8,

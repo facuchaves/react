@@ -14,7 +14,7 @@ describe('Add entity', () => {
   it('opens and closes the add modal', () => {
     cy.getByTestId('modal_add_entity_test_id').should('not.exist');
     cy.openAddModal();
-    cy.contains('Add entity').should('be.visible');
+    cy.contains('Agregar entidad').should('be.visible');
     cy.closeAddModal();
   });
 
@@ -23,7 +23,10 @@ describe('Add entity', () => {
     cy.fillEntityForm({name: `${prefix} cancelled`, email: 'cancel@example.com'});
     cy.closeAddModal();
     cy.searchByName(`${prefix} cancelled`);
-    cy.getByTestId('entities_empty_id').should('contain', 'No entities found');
+    cy.getByTestId('entities_empty_id').should(
+      'contain',
+      'No se encontraron entidades',
+    );
   });
 
   it('fails when required fields are empty', () => {
@@ -37,8 +40,8 @@ describe('Add entity', () => {
     cy.openAddModal();
     cy.fillEntityForm({email: 'only-email@example.com'});
     cy.submitAddForm();
-    cy.getByTestId('name_test_id').should('contain', 'This field is required');
-    cy.expectFormError('There are errors to solve');
+    cy.getByTestId('name_test_id').should('contain', 'Este campo es obligatorio');
+    cy.expectFormError('Hay errores para resolver');
     cy.getByTestId('modal_add_entity_test_id').should('be.visible');
   });
 
@@ -46,8 +49,11 @@ describe('Add entity', () => {
     cy.openAddModal();
     cy.fillEntityForm({name: `${prefix} missing email`});
     cy.submitAddForm();
-    cy.getByTestId('email_test_id').should('contain', 'This field is required');
-    cy.expectFormError('There are errors to solve');
+    cy.getByTestId('email_test_id').should(
+      'contain',
+      'Este campo es obligatorio',
+    );
+    cy.expectFormError('Hay errores para resolver');
     cy.getByTestId('modal_add_entity_test_id').should('be.visible');
   });
 
@@ -135,20 +141,20 @@ describe('Add entity', () => {
     cy.findEntityIdByName(name).then((id) => {
       cy.getByTestId(`row-entity-name-${id}`).click();
       cy.contains(name).should('be.visible');
-      cy.contains('Score: 77').should('be.visible');
-      cy.contains('Description: Full Cypress entity').should('be.visible');
-      cy.contains('Status: ACTIVE').should('be.visible');
-      cy.contains('Active: no').should('be.visible');
-      cy.contains('Due date: 2026-12-31').should('be.visible');
+      cy.contains('Puntaje: 77').should('be.visible');
+      cy.contains('Descripción: Full Cypress entity').should('be.visible');
+      cy.contains('Estado: ACTIVE').should('be.visible');
+      cy.contains('Activo: no').should('be.visible');
+      cy.contains('Fecha: 2026-12-31').should('be.visible');
       cy.contains('Email: full@example.com').should('be.visible');
-      cy.contains('Phone: 1155550000').should('be.visible');
+      cy.contains('Teléfono: 1155550000').should('be.visible');
     });
   });
 
   it('closes the success alert after creating', () => {
     const name = uniqueName('alert');
     cy.addEntity({name});
-    cy.getByTestId('success_alert_test_id').should('contain', 'Entity added');
+    cy.getByTestId('success_alert_test_id').should('contain', 'Entidad agregada');
     cy.get('[aria-label="close"]').click();
     cy.getByTestId('success_alert_test_id').should('not.be.visible');
   });
