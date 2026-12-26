@@ -1,58 +1,52 @@
-# React Js (WEB)
+# React
 
-Versiones :
+Cliente web de la plantilla. En local corre en el puerto `3000` y consume la API del gateway en `http://localhost:8080`.
 
-node : 16.20.2
-yarn : 1.22.10
-npm : 8.19.4
-react: 17.0.1
+## Requisitos
 
-## Browsers support
+- Node.js 20
+- Yarn
+- Gateway local arriba
 
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="IE / Edge" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>IE / Edge | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>Firefox | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>Chrome | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>Safari | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari-ios/safari-ios_48x48.png" alt="iOS Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>iOS Safari | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/samsung-internet/samsung-internet_48x48.png" alt="Samsung" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>Samsung | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/opera/opera_48x48.png" alt="Opera" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)<br/>Opera |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IE11, Edge                                                                                                                                                                                                      | last 2 versions                                                                                                                                                                                                   | last 2 versions                                                                                                                                                                                               | last 2 versions                                                                                                                                                                                               | last 2 versions                                                                                                                                                                                                               | last 2 versions                                                                                                                                                                                                                     | last 2 versions                                                                                                                                                                                           |
+## Configuración
 
-## Demo
+No pises `.env`. Ese archivo puede tener valores reales y no se versiona.
 
-![Home Screenshot](images/home.png)
+1. Copiá el ejemplo:
 
-Content:
+```bash
+cp .env.example .env.local
+```
 
-- [Installation](#installation)
-- [Usage](#usage)
+2. Completá `.env.local`. Vite carga `.env.local` y no lo sube a git.
 
-<!-- GETTING STARTED -->
+```
+VITE_REACT_APP_BASE_URL_APIREST=http://localhost:8080
+```
 
-## Getting Started
+No versiones `.env`, `.env.local` ni secretos.
 
-### Prerequisites
+## Arranque
 
-You must to have installed node and yarn
+Primero levantá el gateway. Después:
 
-### Installation
+```bash
+yarn install
+yarn dev
+```
 
-1. Clone the repo
-   ```sh
-   git clone https://github.com/your_username_/Project-Name.git
-   ```
-2. Install NPM packages
-   ```sh
-   yarn
-   ```
-3. Get token from github.
-4. Add your token in the `.env` file
-   ```js
-    REACT_APP_GRAPHQL_URL=https://api.github.com/graphql
-    REACT_APP_GITHUB_TOKEN=[YOUR_TOKEN]
-   ```
+- App: `http://localhost:3000/entities`
+- API: `http://localhost:8080/api/resource`
+- Swagger: `http://localhost:8080/api/swagger`
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+## Chequeo mínimo
 
-<!-- USAGE EXAMPLES -->
+Con el gateway arriba, abrí `http://localhost:3000/entities`. El listado tiene que mostrar las entidades de la API, con `id` numérico.
 
-## Usage
+Si el gateway está apagado, la UI muestra el error de carga.
 
-The default port it's 8080, and the main page it's at http://localhost:8080/entities
+## Tests
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+```bash
+yarn test --run
+```
