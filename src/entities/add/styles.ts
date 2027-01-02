@@ -6,18 +6,16 @@ export const modalBoxStyle = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 480,
+  width: {xs: 'calc(100% - 24px)', sm: 520},
   maxHeight: '90vh',
   overflowY: 'auto',
   bgcolor: 'background.paper',
-  border: '2px solid #000',
+  borderRadius: 3,
   boxShadow: 24,
-  p: 4,
+  p: {xs: 2, sm: 3},
 };
 
 export const StyledAddEntityForm = styled(AddEntityForm)`
-  width: 80%;
-  padding: 20px;
-  display: inline;
-  margin: 0 auto;
+  width: 100%;
+  margin: 16px 0 0;
 `;

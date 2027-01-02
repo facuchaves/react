@@ -35,6 +35,7 @@ describe('Entity CRUD', () => {
       cy.getByTestId('open_patch_entity_button_id').click();
       cy.fillField('score_test_id', '33');
       cy.savePatchForm();
+      cy.location('pathname').should('eq', `/entity/${entityId}`);
       cy.waitForEntityScore(entityId, 33);
       cy.reload();
       cy.contains('Puntaje: 33').should('be.visible');

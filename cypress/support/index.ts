@@ -34,6 +34,8 @@ declare global {
       saveEditForm(): Chainable<void>;
       savePatchForm(): Chainable<void>;
       expectFormError(message: string): Chainable<void>;
+      expectFieldError(testId: string, message: string): Chainable<void>;
+      expectSaveDisabled(testId: string): Chainable<void>;
       expectRequiredFields(): Chainable<void>;
       deleteEntityById(entityToDeleteId: number): Chainable<void>;
       waitForEntityName(entityId: number, name: string): Chainable<void>;

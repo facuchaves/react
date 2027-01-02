@@ -24,7 +24,7 @@ test('shows the full entity model', () => {
   expect(screen.getByText('#7')).toBeInTheDocument();
   expect(screen.getByText('Vista')).toBeInTheDocument();
   expect(screen.getByText(/Detalle/)).toBeInTheDocument();
-  expect(screen.getByText(/ACTIVE/)).toBeInTheDocument();
+  expect(screen.getAllByText(/ACTIVE/).length).toBeGreaterThan(0);
   expect(screen.getByText(/vista@example.com/)).toBeInTheDocument();
 });
 

@@ -7,7 +7,7 @@ import {
 
 export const emptyEntityForm = (): EntityFormValues => ({
   name: '',
-  score: 0,
+  score: '0',
   description: '',
   active: true,
   status: 'DRAFT',
@@ -20,7 +20,7 @@ export const emptyEntityForm = (): EntityFormValues => ({
 
 export const entityToForm = (entity: Entity): EntityFormValues => ({
   name: entity.name,
-  score: entity.score,
+  score: String(entity.score),
   description: entity.description ?? '',
   active: entity.active,
   status: entity.status,

@@ -40,6 +40,8 @@ test('renders the entity detail', async () => {
   expect(screen.getByTestId('entity_image_panel_id')).toBeInTheDocument();
   fireEvent.click(screen.getByTestId('open_edit_entity_button_id'));
   fireEvent.click(screen.getByTestId('open_patch_entity_button_id'));
+  fireEvent.click(screen.getByTestId('back_to_list_from_detail_id'));
+  expect(window.location.pathname).toBe('/entities');
 });
 
 test('shows the not found page when the entity is missing', async () => {

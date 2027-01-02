@@ -72,10 +72,15 @@ test('does not submit an invalid edit form', async () => {
   await waitForHydratedForm();
 
   fireEvent.change(nameInput(), {target: {value: ''}});
+  fireEvent.blur(nameInput());
+  expect(screen.getByTestId('save_edit_entity_button_id')).toBeDisabled();
   fireEvent.submit(screen.getByTestId('edit_entity_form_test_id'));
 
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
     'Hay errores para resolver',
+  );
+  expect(screen.getByTestId('name_test_id')).toHaveTextContent(
+    'Este campo es obligatorio',
   );
   expect(replaceEntity).not.toHaveBeenCalled();
 });
@@ -94,13 +99,53 @@ test('does not submit an edit form without email', async () => {
   expect(replaceEntity).not.toHaveBeenCalled();
 });
 
+test('shows an email error on edit only after leaving the input', async () => {
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.change(emailInput(), {target: {value: 'bad-email'}});
+  expect(screen.getByTestId('email_test_id')).not.toHaveTextContent(
+    'El email no es válido',
+  );
+  expect(screen.getByTestId('save_edit_entity_button_id')).toBeDisabled();
+
+  fireEvent.blur(emailInput());
+  expect(screen.getByTestId('email_test_id')).toHaveTextContent(
+    'El email no es válido',
+  );
+
+  fireEvent.change(emailInput(), {target: {value: 'detalle@example.com'}});
+  expect(screen.getByTestId('email_test_id')).not.toHaveTextContent(
+    'El email no es válido',
+  );
+
+  fireEvent.change(emailInput(), {target: {value: ''}});
+  expect(screen.getByTestId('email_test_id')).toHaveTextContent(
+    'Este campo es obligatorio',
+  );
+});
+
 test('cancels the edit and returns to the detail', async () => {
+  window.history.pushState({}, '', '/entity/4/edit');
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<EditEntityPage id="4" />);
   await waitForHydratedForm();
 
   fireEvent.click(screen.getByTestId('cancel_edit_entity_button_id'));
   expect(replaceEntity).not.toHaveBeenCalled();
+  expect(window.location.pathname).toBe('/entity/4');
+});
+
+test('cancels the edit and returns to the list', async () => {
+  window.history.pushState({}, '', '/entity/4/edit?from=list');
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.click(screen.getByTestId('cancel_edit_entity_button_id'));
+  expect(replaceEntity).not.toHaveBeenCalled();
+  expect(window.location.pathname).toBe('/entities');
 });
 
 test('asks before leaving an edited form', async () => {
@@ -153,4 +198,26 @@ test('shows API errors from PUT', async () => {
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
     'Entity with id 4 not found',
   );
+});
+
+test('shows PUT validation errors on the field', async () => {
+  const error = new axios.AxiosError('fail');
+  error.response = {
+    data: {message: ['score must not be greater than 100']},
+    status: 422,
+    statusText: 'Unprocessable Entity',
+    headers: {},
+    config: {} as any,
+  };
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  vi.mocked(replaceEntity).mockRejectedValue(error);
+
+  render(<EditEntityPage id="4" />);
+  await waitForHydratedForm();
+  fireEvent.submit(screen.getByTestId('edit_entity_form_test_id'));
+
+  expect(await screen.findByTestId('score_test_id')).toHaveTextContent(
+    'score must not be greater than 100',
+  );
+  expect(screen.queryByTestId('error_message_id_0')).not.toBeInTheDocument();
 });

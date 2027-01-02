@@ -1,6 +1,8 @@
 import React, {useState} from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import i18n from 'i18next';
@@ -51,7 +53,8 @@ const EntityImagePanel = ({entity, onChange}: Props) => {
   };
 
   return (
-    <Box sx={{mt: 2}} data-testid="entity_image_panel_id">
+    <Card variant="outlined" data-testid="entity_image_panel_id">
+      <CardContent>
       <Typography variant="h6">
         {i18n.t<string>('entity.image.title')}
       </Typography>
@@ -96,7 +99,8 @@ const EntityImagePanel = ({entity, onChange}: Props) => {
           {errorMessage}
         </Typography>
       ))}
-    </Box>
+      </CardContent>
+    </Card>
   );
 };
 

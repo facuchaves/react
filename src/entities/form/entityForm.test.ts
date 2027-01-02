@@ -23,7 +23,7 @@ const entity: Entity = {
 test('maps an entity into form values', () => {
   expect(entityToForm(entity)).toEqual({
     name: 'B',
-    score: 10,
+    score: '10',
     description: '',
     active: true,
     status: 'DRAFT',
@@ -36,7 +36,7 @@ test('builds a write payload without id', () => {
   const payload = formToWritePayload({
     ...emptyEntityForm(),
     name: 'Nueva',
-    score: 8,
+    score: '8',
     contact: {email: 'nueva@example.com', phone: ''},
   });
 
@@ -55,7 +55,7 @@ test('builds a write payload without id', () => {
 test('builds a patch with only changed fields', () => {
   const patch = formToPatchPayload(entity, {
     ...entityToForm(entity),
-    score: 11,
+    score: '11',
   });
 
   expect(patch).toEqual({score: 11});

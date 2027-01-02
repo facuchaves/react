@@ -64,7 +64,8 @@ describe('Query entities', () => {
       1,
     );
     cy.getByTestId('entities_pagination_id').should('be.visible');
-    cy.getByTestId('entities_page_label_id').should('contain', 'Página 1 de');
+    cy.getByTestId('entities_page_input_id').should('have.value', '1');
+    cy.getByTestId('entities_page_label_id').should('contain', 'de');
   });
 
   it('searches by name', () => {
@@ -131,38 +132,32 @@ describe('Query entities', () => {
 
   it('paginates filtered results', () => {
     cy.applyListFilters({q: pagePrefix, sort: 'Nombre', order: 'ASC'});
-    cy.getByTestId('entities_page_label_id').should(
-      'contain',
-      'Página 1 de 2 (11)',
-    );
+    cy.getByTestId('entities_page_input_id').should('have.value', '1');
+    cy.getByTestId('entities_page_label_id').should('contain', 'de 2 (11)');
     cy.get('[data-testid^="table-row-entity-id-"]').should('have.length', 10);
     cy.contains(`${pagePrefix} 01`).should('be.visible');
     cy.contains(`${pagePrefix} 11`).should('not.exist');
     cy.getByTestId('entities_prev_page_id').should('be.disabled');
     cy.getByTestId('entities_next_page_id').click();
     cy.waitForListReady();
-    cy.getByTestId('entities_page_label_id').should(
-      'contain',
-      'Página 2 de 2 (11)',
-    );
+    cy.getByTestId('entities_page_input_id').should('have.value', '2');
+    cy.getByTestId('entities_page_label_id').should('contain', 'de 2 (11)');
     cy.contains(`${pagePrefix} 11`).should('be.visible');
     cy.get('[data-testid^="table-row-entity-id-"]').should('have.length', 1);
     cy.getByTestId('entities_next_page_id').should('be.disabled');
     cy.getByTestId('entities_prev_page_id').click();
     cy.waitForListReady();
-    cy.getByTestId('entities_page_label_id').should(
-      'contain',
-      'Página 1 de 2 (11)',
-    );
+    cy.getByTestId('entities_page_input_id').should('have.value', '1');
+    cy.getByTestId('entities_page_label_id').should('contain', 'de 2 (11)');
   });
 
   it('resets to the first page when searching again', () => {
     cy.applyListFilters({q: pagePrefix, sort: 'Nombre', order: 'ASC'});
     cy.getByTestId('entities_next_page_id').click();
     cy.waitForListReady();
-    cy.getByTestId('entities_page_label_id').should('contain', 'Página 2 de 2');
+    cy.getByTestId('entities_page_input_id').should('have.value', '2');
     cy.searchByName(pagePrefix);
-    cy.getByTestId('entities_page_label_id').should('contain', 'Página 1 de 2');
+    cy.getByTestId('entities_page_input_id').should('have.value', '1');
   });
 
   it('opens the detail from a row', () => {

@@ -1,14 +1,14 @@
-import AddEntityMethods from './AddEntityHelper';
+import {emptyEntityForm} from '../form/entityForm';
+import {validateEntityField} from '../form/entityFormValidation';
 
 test('Validate correct name', () => {
-  const [isValid, messageErrorKeys] =
-    AddEntityMethods().validateName('Some Correct Name');
-  expect(isValid).toBeTruthy();
-  expect(messageErrorKeys).toBe('');
+  expect(
+    validateEntityField('name', {...emptyEntityForm(), name: 'Some Correct Name'}),
+  ).toBeUndefined();
 });
 
 test('Validate empty name', () => {
-  const [isValid, messageErrorKeys] = AddEntityMethods().validateName('');
-  expect(isValid).toBeFalsy();
-  expect(messageErrorKeys).toBe('entity.form.validations.required');
+  expect(validateEntityField('name', emptyEntityForm())).toBe(
+    'entity.form.validations.required',
+  );
 });

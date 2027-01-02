@@ -24,12 +24,13 @@ describe('Edit entity', () => {
     cy.cleanupEntitiesByPrefix(prefix);
   });
 
-  it('cancels edit and returns to the detail page', () => {
+  it('cancels edit and returns to the list', () => {
     cy.openEditFromList(name);
     cy.fillField('name_test_id', `${name} ignored`);
     cy.getByTestId('cancel_edit_entity_button_id').click();
     cy.getByTestId('unsaved_leave_button_id').click();
-    cy.location('pathname').should('eq', `/entity/${entityId}`);
+    cy.location('pathname').should('eq', '/entities');
+    cy.searchEntity(name);
     cy.contains(name).should('be.visible');
   });
 
@@ -37,66 +38,86 @@ describe('Edit entity', () => {
     cy.openEditFromList(name);
     cy.clearField('name_test_id');
     cy.clearField('email_test_id');
-    cy.saveEditForm();
     cy.expectRequiredFields();
+    cy.expectSaveDisabled('save_edit_entity_button_id');
     cy.location('pathname').should('eq', `/entity/${entityId}/edit`);
   });
 
   it('fails when name is empty', () => {
     cy.openEditFromList(name);
     cy.clearField('name_test_id');
-    cy.saveEditForm();
+    cy.getByTestId('name_test_id').find('input').blur();
     cy.getByTestId('name_test_id').should('contain', 'Este campo es obligatorio');
-    cy.expectFormError('Hay errores para resolver');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('fails when email is empty', () => {
     cy.openEditFromList(name);
     cy.clearField('email_test_id');
-    cy.saveEditForm();
+    cy.getByTestId('email_test_id').find('input').blur();
     cy.getByTestId('email_test_id').should(
       'contain',
       'Este campo es obligatorio',
     );
-    cy.expectFormError('Hay errores para resolver');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('fails when email format is invalid', () => {
     cy.openEditFromList(name);
     cy.fillField('email_test_id', 'bad-email');
-    cy.saveEditForm();
-    cy.expectFormError('contact.email must be an email');
+    cy.getByTestId('email_test_id').should('not.contain', 'El email no es válido');
+    cy.getByTestId('email_test_id').find('input').blur();
+    cy.expectFieldError('email_test_id', 'El email no es válido');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
     cy.location('pathname').should('eq', `/entity/${entityId}/edit`);
+  });
+
+  it('revalidates email on change after the first blur', () => {
+    cy.openEditFromList(name);
+    cy.fillField('email_test_id', 'bad-email');
+    cy.getByTestId('email_test_id').should('not.contain', 'El email no es válido');
+    cy.getByTestId('email_test_id').find('input').blur();
+    cy.expectFieldError('email_test_id', 'El email no es válido');
+    cy.fillField('email_test_id', 'edit@example.com');
+    cy.getByTestId('email_test_id').should('not.contain', 'El email no es válido');
+    cy.clearField('email_test_id');
+    cy.expectFieldError('email_test_id', 'Este campo es obligatorio');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('fails when score is greater than 100', () => {
     cy.openEditFromList(name);
     cy.fillField('score_test_id', '101');
-    cy.saveEditForm();
-    cy.expectFormError('score must not be greater than 100');
+    cy.getByTestId('score_test_id').find('input').blur();
+    cy.expectFieldError('score_test_id', 'El puntaje debe estar entre 0 y 100');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('fails when score is less than 0', () => {
     cy.openEditFromList(name);
     cy.fillField('score_test_id', '-1');
-    cy.saveEditForm();
-    cy.expectFormError('score must not be less than 0');
+    cy.getByTestId('score_test_id').find('input').blur();
+    cy.expectFieldError('score_test_id', 'El puntaje debe estar entre 0 y 100');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('fails when score is not an integer', () => {
     cy.openEditFromList(name);
     cy.fillField('score_test_id', '8.2');
-    cy.saveEditForm();
-    cy.expectFormError('score must be an integer number');
+    cy.getByTestId('score_test_id').find('input').blur();
+    cy.expectFieldError('score_test_id', 'El puntaje debe ser un número entero');
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('fails when description is longer than 500 characters', () => {
     cy.openEditFromList(name);
     cy.fillField('description_test_id', 'y'.repeat(501));
-    cy.saveEditForm();
-    cy.expectFormError(
-      'description must be shorter than or equal to 500 characters',
+    cy.getByTestId('description_test_id').find('input').blur();
+    cy.expectFieldError(
+      'description_test_id',
+      'La descripción no puede superar los 500 caracteres',
     );
+    cy.expectSaveDisabled('save_edit_entity_button_id');
   });
 
   it('shows an error for a missing entity', () => {
