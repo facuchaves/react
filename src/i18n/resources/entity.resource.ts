@@ -44,6 +44,8 @@ const entitiyResource = {
           prev: 'Previous',
           next: 'Next',
           page: 'Page {{page}} of {{lastPage}} ({{total}})',
+          pageLabel: 'Page',
+          pageOf: 'of {{lastPage}} ({{total}})',
         },
         image: {
           title: 'Image',
@@ -62,6 +64,12 @@ const entitiyResource = {
         form: {
           validations: {
             required: 'This field is required',
+            email: 'Enter a valid email',
+            scoreInteger: 'Score must be an integer',
+            scoreRange: 'Score must be between 0 and 100',
+            descriptionMax: 'Description cannot exceed 500 characters',
+            dueDate: 'Enter a valid date',
+            status: 'Select a valid status',
             errors: 'There are errors to solve',
           },
           error: {
@@ -116,6 +124,8 @@ const entitiyResource = {
           prev: 'Anterior',
           next: 'Siguiente',
           page: 'Página {{page}} de {{lastPage}} ({{total}})',
+          pageLabel: 'Página',
+          pageOf: 'de {{lastPage}} ({{total}})',
         },
         image: {
           title: 'Imagen',
@@ -134,6 +144,12 @@ const entitiyResource = {
         form: {
           validations: {
             required: 'Este campo es obligatorio',
+            email: 'El email no es válido',
+            scoreInteger: 'El puntaje debe ser un número entero',
+            scoreRange: 'El puntaje debe estar entre 0 y 100',
+            descriptionMax: 'La descripción no puede superar los 500 caracteres',
+            dueDate: 'La fecha no es válida',
+            status: 'El estado no es válido',
             errors: 'Hay errores para resolver',
           },
           error: {

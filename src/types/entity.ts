@@ -63,7 +63,7 @@ export interface ListEntitiesResponse {
 
 export interface EntityFormValues {
   name: string;
-  score: number;
+  score: string;
   description: string;
   active: boolean;
   status: EntityStatusValue;

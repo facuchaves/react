@@ -7,14 +7,13 @@ import LoadingButton from '@mui/lab/LoadingButton';
 import SaveIcon from '@mui/icons-material/Save';
 import {useEntityDispatch} from '../../hooks/reactReduxHooks';
 import {createEntity} from '../../features/entity/entitySlice';
-import {getApiErrorMessages} from '../../services/apiError';
-import AddEntityMethods from './AddEntityHelper';
 import {
   emptyEntityForm,
   formToWritePayload,
   isFormDirty,
 } from '../form/entityForm';
 import EntityFormFields from '../form/EntityFormFields';
+import {useEntityFormValidation} from '../form/useEntityFormValidation';
 import {EntityFormValues} from '../../types/entity';
 import useLeaveGuard from '../../hooks/useLeaveGuard';
 import UnsavedChangesDialog from '../../components/UnsavedChangesDialog';
@@ -26,19 +25,21 @@ type Props = {
   bindRequestClose?: (requestClose: () => void) => void;
 };
 
+const translate = (key: string) => i18n.t(key);
+
 const AddEntityForm = ({
   onSuccess,
   onClose,
   onDirtyChange,
   bindRequestClose,
 }: Props) => {
-  const [fieldErrors, setFieldErrors] = useState({} as Record<string, string>);
-  const [errorMessages, setErrorMessages] = useState([] as string[]);
   const [loading, setLoading] = useState(false);
   const [entity, setEntity] = useState<EntityFormValues>(emptyEntityForm());
+  const validation = useEntityFormValidation(entity, translate);
   const dispatch = useEntityDispatch();
   const dirty = isFormDirty(entity, emptyEntityForm());
   const leaveGuard = useLeaveGuard(dirty, onClose);
+  const canSave = validation.isValid && !loading;
 
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -48,52 +49,24 @@ const AddEntityForm = ({
     bindRequestClose?.(leaveGuard.requestLeave);
   }, [bindRequestClose, leaveGuard.requestLeave]);
 
-  const validateName = (name: string) => {
-    const [isValid, errorMessageKeys] = AddEntityMethods().validateName(name);
-    if (isValid) {
-      const nextErrors = {...fieldErrors};
-      delete nextErrors.name;
-      setFieldErrors(nextErrors);
-    } else {
-      setFieldErrors({...fieldErrors, name: i18n.t(errorMessageKeys)});
-    }
-    return isValid;
-  };
-
-  const handleNameChange = (name: string) => {
-    validateName(name);
-    setEntity({...entity, name});
-  };
-
-  const validateForm = () => {
-    const [isNameValid, nameError] = AddEntityMethods().validateName(entity.name);
-    const isEmailValid = Boolean(entity.contact.email);
-    setFieldErrors({
-      name: isNameValid ? '' : i18n.t(nameError),
-      email: isEmailValid ? '' : i18n.t('entity.form.validations.required'),
-    });
-    return isNameValid && isEmailValid;
-  };
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setLoading(true);
-    setErrorMessages([]);
+    validation.touchAllFields();
+    validation.clearFormErrors();
 
-    if (!validateForm()) {
-      setErrorMessages([i18n.t('entity.form.validations.errors')]);
-      setLoading(false);
+    if (!validation.isValid) {
+      validation.setFormErrors([i18n.t('entity.form.validations.errors')]);
       return;
     }
+
+    setLoading(true);
 
     try {
       await dispatch(createEntity(formToWritePayload(entity))).unwrap();
       onSuccess();
       onClose();
     } catch (error) {
-      setErrorMessages(
-        Array.isArray(error) ? error.map(String) : getApiErrorMessages(error),
-      );
+      validation.applyApiError(error);
     }
     setLoading(false);
   };
@@ -104,12 +77,13 @@ const AddEntityForm = ({
         <Stack spacing={2}>
           <EntityFormFields
             entity={entity}
-            fieldErrors={fieldErrors}
+            fieldErrors={validation.fieldErrors}
             onChange={setEntity}
-            onNameChange={handleNameChange}
+            onBlurField={validation.touchField}
+            onFieldEdit={validation.clearApiFieldError}
           />
 
-          {errorMessages.map((errorMessage, index) => (
+          {validation.formErrors.map((errorMessage, index) => (
             <Typography
               key={errorMessage}
               data-testid={`error_message_id_${index}`}>
@@ -125,6 +99,7 @@ const AddEntityForm = ({
               startIcon={<SaveIcon />}
               variant="contained"
               type="submit"
+              disabled={!canSave}
               data-testid="save_entity_button_id">
               {i18n.t<string>('entity.add.save')}
             </LoadingButton>

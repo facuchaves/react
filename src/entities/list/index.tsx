@@ -1,8 +1,8 @@
 import React from 'react';
 import {useLocation} from 'wouter';
+import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import i18n from 'i18next';
-import constants from '../../constants/router.constants';
 import {DeleteDialog} from '../delete';
 import {deleteEntity, EntityStatus} from '../../features/entity/entitySlice';
 import useEntities from '../../hooks/useEntities';
@@ -14,6 +14,12 @@ import SuccessAlert from './SuccessAlert';
 import OpenAddEntityModalButton from './OpenAddEntityModalButton';
 import SearchForm from '../../components/SearchForm';
 import {Entity} from '../../types/entity';
+import {
+  entityDetailPath,
+  entityEditPath,
+  entityPatchPath,
+  withListOrigin,
+} from '../navigation';
 
 const EntitiesList = () => {
   const [addEntityModalOpened, setAddEntityModalOpened] = React.useState(false);
@@ -49,25 +55,32 @@ const EntitiesList = () => {
   if (EntityStatus.ERROR === status) return <EntitiesError />;
 
   return (
-    <>
+    <Box sx={{pb: {xs: 10, md: 2}}}>
+      <Typography variant="h4" component="h1" sx={{mb: 2}}>
+        {i18n.t<string>('sidebar.entities')}
+      </Typography>
       <SearchForm query={query} onSearch={updateQuery} />
 
       {!loading && entities.length === 0 ? (
-        <Typography data-testid="entities_empty_id">
+        <Typography
+          data-testid="entities_empty_id"
+          sx={{
+            py: 6,
+            textAlign: 'center',
+            color: 'text.secondary',
+          }}>
           {i18n.t<string>('entity.list.empty')}
         </Typography>
       ) : (
         <EntitiesTable
           entities={entities}
           loading={loading}
-          onRowClick={(entity) =>
-            setLocation(`${constants.router.entity_prefix}${entity.id}`)
-          }
+          onRowClick={(entity) => setLocation(entityDetailPath(entity.id))}
           onEdit={(entity) =>
-            setLocation(`${constants.router.entity_prefix}${entity.id}/edit`)
+            setLocation(withListOrigin(entityEditPath(entity.id)))
           }
           onPatch={(entity) =>
-            setLocation(`${constants.router.entity_prefix}${entity.id}/patch`)
+            setLocation(withListOrigin(entityPatchPath(entity.id)))
           }
           onDelete={(entity) => {
             setCurrentEntity(entity);
@@ -103,7 +116,7 @@ const EntitiesList = () => {
         onClose={closeAddEntityModal}
         onSuccess={openSuccessAlert}
       />
-    </>
+    </Box>
   );
 };
 

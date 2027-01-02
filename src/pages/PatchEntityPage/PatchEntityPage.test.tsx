@@ -38,6 +38,11 @@ beforeEach(() => {
 const nameInput = () =>
   document.querySelector('[data-testid="name_test_id"] input') as HTMLInputElement;
 
+const emailInput = () =>
+  document.querySelector(
+    '[data-testid="email_test_id"] input',
+  ) as HTMLInputElement;
+
 const scoreInput = () =>
   document.querySelector(
     '[data-testid="score_test_id"] input',
@@ -65,6 +70,7 @@ test('does not send an empty patch', async () => {
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<PatchEntityPage id="4" />);
   await waitForHydratedForm();
+  expect(screen.getByTestId('save_patch_entity_button_id')).toBeDisabled();
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
@@ -92,16 +98,40 @@ test('does not submit a patch form without email', async () => {
   render(<PatchEntityPage id="4" />);
   await waitForHydratedForm();
 
-  fireEvent.change(
-    document.querySelector('[data-testid="email_test_id"] input') as Element,
-    {target: {value: ''}},
-  );
+  fireEvent.change(emailInput(), {target: {value: ''}});
   fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
 
   expect(await screen.findByTestId('error_message_id_0')).toHaveTextContent(
     'Hay errores para resolver',
   );
   expect(patchEntity).not.toHaveBeenCalled();
+});
+
+test('shows an email error on patch only after leaving the input', async () => {
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.change(emailInput(), {target: {value: 'bad-email'}});
+  expect(screen.getByTestId('email_test_id')).not.toHaveTextContent(
+    'El email no es válido',
+  );
+  expect(screen.getByTestId('save_patch_entity_button_id')).toBeDisabled();
+
+  fireEvent.blur(emailInput());
+  expect(screen.getByTestId('email_test_id')).toHaveTextContent(
+    'El email no es válido',
+  );
+
+  fireEvent.change(emailInput(), {target: {value: 'detalle@example.com'}});
+  expect(screen.getByTestId('email_test_id')).not.toHaveTextContent(
+    'El email no es válido',
+  );
+
+  fireEvent.change(emailInput(), {target: {value: ''}});
+  expect(screen.getByTestId('email_test_id')).toHaveTextContent(
+    'Este campo es obligatorio',
+  );
 });
 
 test('shows API errors from PATCH', async () => {
@@ -118,13 +148,49 @@ test('shows API errors from PATCH', async () => {
   );
 });
 
+test('shows PATCH validation errors on the field', async () => {
+  const error = new axios.AxiosError('fail');
+  error.response = {
+    data: {message: ['contact.email email must be an email']},
+    status: 422,
+    statusText: 'Unprocessable Entity',
+    headers: {},
+    config: {} as any,
+  };
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  vi.mocked(patchEntity).mockRejectedValue(error);
+
+  render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
+  fireEvent.change(scoreInput(), {target: {value: '21'}});
+  fireEvent.submit(screen.getByTestId('patch_entity_form_test_id'));
+
+  expect(await screen.findByTestId('email_test_id')).toHaveTextContent(
+    'contact.email email must be an email',
+  );
+  expect(screen.queryByTestId('error_message_id_0')).not.toBeInTheDocument();
+});
+
 test('cancels the patch and returns to the detail', async () => {
+  window.history.pushState({}, '', '/entity/4/patch');
   vi.mocked(getEntity).mockResolvedValue(entity);
   render(<PatchEntityPage id="4" />);
   await waitForHydratedForm();
 
   fireEvent.click(screen.getByTestId('cancel_patch_entity_button_id'));
   expect(patchEntity).not.toHaveBeenCalled();
+  expect(window.location.pathname).toBe('/entity/4');
+});
+
+test('cancels the patch and returns to the list', async () => {
+  window.history.pushState({}, '', '/entity/4/patch?from=list');
+  vi.mocked(getEntity).mockResolvedValue(entity);
+  render(<PatchEntityPage id="4" />);
+  await waitForHydratedForm();
+
+  fireEvent.click(screen.getByTestId('cancel_patch_entity_button_id'));
+  expect(patchEntity).not.toHaveBeenCalled();
+  expect(window.location.pathname).toBe('/entities');
 });
 
 test('asks before leaving a patched form', async () => {

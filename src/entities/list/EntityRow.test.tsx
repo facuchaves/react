@@ -23,22 +23,18 @@ test('renders fallbacks and action handlers', () => {
   const onDelete = vi.fn();
 
   render(
-    <table>
-      <tbody>
-        <EntityRow
-          entity={entity}
-          onClick={onClick}
-          onEdit={onEdit}
-          onPatch={onPatch}
-          onDelete={onDelete}
-        />
-      </tbody>
-    </table>,
+    <EntityRow
+      entity={entity}
+      onClick={onClick}
+      onEdit={onEdit}
+      onPatch={onPatch}
+      onDelete={onDelete}
+    />,
   );
 
   expect(screen.queryByTestId('row-entity-image-8')).not.toBeInTheDocument();
-  expect(screen.getByText('no')).toBeInTheDocument();
-  expect(screen.getByText('-')).toBeInTheDocument();
+  expect(screen.getByText(/Activo:\s*no/)).toBeInTheDocument();
+  expect(screen.getByText(/Fecha:\s*-/)).toBeInTheDocument();
 
   fireEvent.click(screen.getByTestId('row-entity-name-8'));
   fireEvent.click(screen.getByTestId('button-edit-entity-id-8'));

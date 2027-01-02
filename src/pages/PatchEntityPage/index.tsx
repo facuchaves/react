@@ -15,28 +15,32 @@ import {
   isFormDirty,
 } from '../../entities/form/entityForm';
 import {useHydratedEntityForm} from '../../entities/form/useHydratedEntityForm';
+import {useEntityFormValidation} from '../../entities/form/useEntityFormValidation';
 import {patchEntity} from '../../services/entityService';
-import {getApiErrorMessages} from '../../services/apiError';
-import constants from '../../constants/router.constants';
-import AddEntityMethods from '../../entities/add/AddEntityHelper';
+import {
+  cancelEntityFormPath,
+  entityDetailPath,
+} from '../../entities/navigation';
 import EntityLoadState from '../EntityLoadState';
 import useLeaveGuard from '../../hooks/useLeaveGuard';
 import UnsavedChangesDialog from '../../components/UnsavedChangesDialog';
+
+const translate = (key: string) => i18n.t(key);
 
 const PatchEntityPage = ({id}: {id: string}) => {
   const entityId = parseInt(id, 10);
   const {loading, error, notFound, entity} = useEntity(entityId);
   const [, setLocation] = useLocation();
   const [form, setForm] = useHydratedEntityForm(entity);
-  const [fieldErrors, setFieldErrors] = useState({} as Record<string, string>);
-  const [errorMessages, setErrorMessages] = useState([] as string[]);
+  const validation = useEntityFormValidation(form, translate);
   const [saving, setSaving] = useState(false);
   const dirty = Boolean(
     entity && form && isFormDirty(form, entityToForm(entity)),
   );
   const leaveGuard = useLeaveGuard(dirty, () =>
-    setLocation(`${constants.router.entity_prefix}${entityId}`),
+    setLocation(cancelEntityFormPath(entityId)),
   );
+  const canSave = validation.isValid && dirty && !saving;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,34 +48,27 @@ const PatchEntityPage = ({id}: {id: string}) => {
       return;
     }
 
-    setSaving(true);
-    setErrorMessages([]);
+    validation.touchAllFields();
+    validation.clearFormErrors();
 
-    const [isNameValid, nameError] = AddEntityMethods().validateName(form.name);
-    if (!isNameValid || !form.contact.email) {
-      setFieldErrors({
-        name: isNameValid ? '' : i18n.t(nameError),
-        email: form.contact.email
-          ? ''
-          : i18n.t('entity.form.validations.required'),
-      });
-      setErrorMessages([i18n.t('entity.form.validations.errors')]);
-      setSaving(false);
+    if (!validation.isValid) {
+      validation.setFormErrors([i18n.t('entity.form.validations.errors')]);
       return;
     }
 
     const patch = formToPatchPayload(entity, form);
     if (isEmptyPatch(patch)) {
-      setErrorMessages([i18n.t('entity.patch.empty')]);
-      setSaving(false);
+      validation.setFormErrors([i18n.t('entity.patch.empty')]);
       return;
     }
 
+    setSaving(true);
+
     try {
       await patchEntity(entityId, patch);
-      setLocation(`${constants.router.entity_prefix}${entityId}`);
+      setLocation(entityDetailPath(entityId));
     } catch (submitError) {
-      setErrorMessages(getApiErrorMessages(submitError));
+      validation.applyApiError(submitError);
     }
     setSaving(false);
   };
@@ -83,7 +80,7 @@ const PatchEntityPage = ({id}: {id: string}) => {
       notFound={notFound}
       ready={Boolean(entity && form)}>
       {entity && form ? (
-        <Box sx={{maxWidth: 480, p: 2}}>
+        <Box sx={{maxWidth: 560, mx: 'auto'}}>
           <Typography variant="h5" sx={{mb: 2}}>
             {i18n.t<string>('entity.patch.title')}
           </Typography>
@@ -91,11 +88,12 @@ const PatchEntityPage = ({id}: {id: string}) => {
             <Stack spacing={2}>
               <EntityFormFields
                 entity={form}
-                fieldErrors={fieldErrors}
+                fieldErrors={validation.fieldErrors}
                 onChange={(next) => setForm(next)}
-                onNameChange={(name) => setForm({...form, name})}
+                onBlurField={validation.touchField}
+                onFieldEdit={validation.clearApiFieldError}
               />
-              {errorMessages.map((errorMessage, index) => (
+              {validation.formErrors.map((errorMessage, index) => (
                 <Typography
                   key={errorMessage}
                   data-testid={`error_message_id_${index}`}>
@@ -107,6 +105,7 @@ const PatchEntityPage = ({id}: {id: string}) => {
                   loading={saving}
                   variant="contained"
                   type="submit"
+                  disabled={!canSave}
                   data-testid="save_patch_entity_button_id">
                   {i18n.t<string>('entity.add.save')}
                 </LoadingButton>

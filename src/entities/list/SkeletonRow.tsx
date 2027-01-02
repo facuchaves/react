@@ -1,18 +1,20 @@
 import React from 'react';
-import TableCell from '@mui/material/TableCell';
-import TableRow from '@mui/material/TableRow';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import Skeleton from '@mui/material/Skeleton';
-
-const skeletonCells = [...Array(7).keys()];
+import Stack from '@mui/material/Stack';
 
 const SkeletonRow = () => (
-  <TableRow>
-    {skeletonCells.map((cell) => (
-      <TableCell key={cell}>
-        <Skeleton variant="text" sx={{fontSize: '1rem'}} />
-      </TableCell>
-    ))}
-  </TableRow>
+  <Card variant="outlined">
+    <CardContent>
+      <Stack spacing={1.5}>
+        <Skeleton variant="rounded" width={48} height={48} />
+        <Skeleton variant="text" sx={{fontSize: '1.25rem'}} />
+        <Skeleton variant="text" width="70%" />
+        <Skeleton variant="text" width="40%" />
+      </Stack>
+    </CardContent>
+  </Card>
 );
 
 export default SkeletonRow;

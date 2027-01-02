@@ -123,14 +123,16 @@ Cypress.Commands.add('fillEntityForm', (values: EntityFormInput) => {
     cy.fillField('due_date_test_id', values.dueDate);
   }
   if (values.active !== undefined) {
-    cy.getByTestId('active_test_id').then(($switch) => {
-      const checked =
-        $switch.find('input').prop('checked') ??
-        $switch.attr('aria-checked') === 'true';
-      if (Boolean(checked) !== values.active) {
-        cy.wrap($switch).click({force: true});
-      }
-    });
+    cy.getByTestId('active_test_id')
+      .find('input')
+      .then(($input) => {
+        if (Boolean($input.prop('checked')) !== values.active) {
+          cy.wrap($input).click({force: true});
+        }
+      });
+    cy.getByTestId('active_test_id')
+      .find('input')
+      .should(values.active ? 'be.checked' : 'not.be.checked');
   }
 });
 
@@ -297,10 +299,19 @@ Cypress.Commands.add('expectFormError', (message: string) => {
   cy.getByTestId('error_message_id_0').should('contain', message);
 });
 
+Cypress.Commands.add('expectFieldError', (testId: string, message: string) => {
+  cy.getByTestId(testId).should('contain', message);
+});
+
+Cypress.Commands.add('expectSaveDisabled', (testId: string) => {
+  cy.getByTestId(testId).should('be.disabled');
+});
+
 Cypress.Commands.add('expectRequiredFields', () => {
+  cy.getByTestId('name_test_id').find('input').focus().blur();
+  cy.getByTestId('email_test_id').find('input').focus().blur();
   cy.getByTestId('name_test_id').should('contain', 'Este campo es obligatorio');
   cy.getByTestId('email_test_id').should('contain', 'Este campo es obligatorio');
-  cy.expectFormError('Hay errores para resolver');
 });
 
 Cypress.Commands.add('deleteEntityById', (entityToDeleteId: number) => {
